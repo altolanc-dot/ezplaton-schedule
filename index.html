@@ -2360,6 +2360,174 @@ function openSpecialLevelModal(){
 }
 
 // ── 데이터 내보내기 모달 ─────────────────────────────────
+// ── 자동 백업 / 복원 ───────────────────────────────────────
+// 하루 1회, "그날 처음 접속한 시점"의 데이터를 날짜별로 보관한다(최근 30일).
+// 그날 첫 접속 시점 = 전날까지의 데이터이므로, 당일 사고가 나도 직전 상태로 복원할 수 있다.
+// Firestore: 같은 컬렉션의 backup_YYYY-MM-DD 문서 / 보조: 이 기기 localStorage(최근 7일)
+const BK_KEEP=30,BK_LOCAL_KEY="ezp_backups_v1",BK_LOCAL_KEEP=7;
+let backupChecked=false;
+function bkLabel(key){
+  if(!key.startsWith("prerestore_"))return key;
+  const iso=key.slice(11).replace(/T(\d\d)-(\d\d)-(\d\d)-(\d+)Z/,"T$1:$2:$3.$4Z");
+  const d=new Date(iso);
+  return isNaN(d)?key:"복원 직전 "+toISODate(d)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function bkSummary(d){
+  const names=new Set();
+  (d.sch||[]).forEach(x=>(x.names||[]).forEach(n=>names.add(n)));
+  const kidSlots=Object.values(d.kids||{}).reduce((a,k)=>a+((k&&k.sch)||[]).length,0);
+  const attDays=Object.values(d.att||{}).reduce((a,o)=>a+Object.keys(o||{}).length,0);
+  return{students:names.size,slots:(d.sch||[]).length,kidSlots,attDays};
+}
+function bkLooksValid(d){return d&&Array.isArray(d.sch)&&d.sch.length>0;}
+function bkLocalRead(){try{return JSON.parse(localStorage.getItem(BK_LOCAL_KEY)||"{}");}catch(e){return{};}}
+function bkLocalWrite(date,json){
+  try{
+    const all=bkLocalRead();all[date]=json;
+    Object.keys(all).sort().reverse().slice(BK_LOCAL_KEEP).forEach(k=>delete all[k]);
+    localStorage.setItem(BK_LOCAL_KEY,JSON.stringify(all));
+  }catch(e){console.warn("로컬 백업 실패",e);}
+}
+async function ensureDailyBackup(){
+  if(backupChecked||!db||!firstSnapshotReceived)return;
+  backupChecked=true;
+  const today=toISODate(new Date());
+  try{
+    const data=packData();
+    if(!bkLooksValid(data))return; // 비어 있는 데이터는 백업하지 않음(좋은 백업을 밀어내지 않도록)
+    const json=JSON.stringify(data);
+    bkLocalWrite(today,json);
+    const ref=db.collection(FB_COL).doc("backup_"+today);
+    const ex=await ref.get();
+    if(!ex.exists){
+      await ref.set({...JSON.parse(json),_backupDate:today,_ts:Date.now(),_writer:MY_ID});
+      // 오래된 백업 정리(최근 BK_KEEP개만 유지)
+      const snap=await db.collection(FB_COL).get();
+      const ids=[];snap.forEach(dd=>{if(/^backup_\d{4}-\d{2}-\d{2}$/.test(dd.id))ids.push(dd.id);});
+      ids.sort().reverse().slice(BK_KEEP).forEach(id=>db.collection(FB_COL).doc(id).delete().catch(()=>{}));
+      const pre=[];snap.forEach(dd=>{if(/^prerestore_/.test(dd.id))pre.push(dd.id);});
+      pre.sort().reverse().slice(5).forEach(id=>db.collection(FB_COL).doc(id).delete().catch(()=>{}));
+    }
+  }catch(e){console.warn("자동 백업 실패(Firebase 규칙/네트워크 확인)",e);S.backupErr=String(e&&e.message||e);}
+}
+async function bkList(){
+  const out={};
+  Object.entries(bkLocalRead()).forEach(([d,j])=>{try{out[d]={date:d,src:"local",data:JSON.parse(j)};}catch(e){}});
+  let remoteErr=null;
+  if(db){
+    try{
+      const snap=await db.collection(FB_COL).get();
+      snap.forEach(dd=>{
+        const m=/^backup_(\d{4}-\d{2}-\d{2})$/.exec(dd.id);
+        if(m)out[m[1]]={date:m[1],src:"cloud",data:dd.data()};
+        else if(/^prerestore_/.test(dd.id))out[dd.id]={date:dd.id,src:"cloud",data:dd.data()};
+      });
+    }catch(e){remoteErr=String(e&&e.message||e);}
+  }
+  const sk=k=>k.startsWith("prerestore_")?k.slice(11):k; // 정렬용: 날짜/시각 문자열
+  return{list:Object.values(out).sort((a,b)=>sk(b.date).localeCompare(sk(a.date))),remoteErr};
+}
+async function restoreFromData(raw,label){
+  if(!bkLooksValid(raw))throw new Error("시간표 데이터가 없는 백업이라 복원할 수 없습니다.");
+  // 복원 직전 현재 상태를 따로 보관(복원을 되돌릴 수 있도록)
+  const cur=packData();
+  if(bkLooksValid(cur)){
+    const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+    bkLocalWrite("prerestore_"+stamp,JSON.stringify(cur));
+    if(db){try{await db.collection(FB_COL).doc("prerestore_"+stamp).set({...cur,_ts:Date.now()});}catch(e){console.warn(e);}}
+  }
+  const d={...raw};["_backupDate","_ts","_writer"].forEach(k=>delete d[k]);
+  isApplyingRemote=true;
+  try{
+    S.sch=d.sch;
+    if(d.sch2)S.sch2=d.sch2;
+    applyData(d);
+  }finally{isApplyingRemote=false;}
+  if(db){
+    const payload=JSON.parse(JSON.stringify(packData()));
+    payload._writer=MY_ID;payload._ts=Date.now();
+    await db.collection(FB_COL).doc(FB_DOC).set(payload);
+    lastSavedJSON=JSON.stringify(packData());
+    lastKnownRemoteTs=payload._ts;
+  }
+  localSave();
+  S.saveStatus="♻️ 복원 완료 ("+label+") "+new Date().toLocaleTimeString();
+  render();
+}
+function bkDownload(){
+  const blob=new Blob([JSON.stringify(packData())],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="ezplaton_backup_"+toISODate(new Date())+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function openBackupModal(){
+  const ov=mkOv(()=>ov.remove());const modal=mkModal(560);
+  modal.style.maxHeight="86vh";modal.style.overflowY="auto";
+  modal.appendChild(mkTitle("🛟","백업 · 복원"));
+  const kb=Math.round(new Blob([JSON.stringify(packData())]).size/1024);
+  const warn=kb>=800;
+  modal.appendChild(D({style:{fontSize:"12px",lineHeight:"1.6",marginBottom:"10px",padding:"8px 10px",borderRadius:"8px",background:warn?"#fde8e8":"#f5f3ee",color:warn?"#b02020":TS}},[
+    "현재 데이터 크기 약 "+kb+"KB / 저장소 한 문서 한도 1,024KB"+(warn?" — 한도에 근접했습니다. 오래된 출결·메모 정리가 필요합니다.":"")+
+    " · 매일 처음 접속할 때 자동으로 백업되며 최근 "+BK_KEEP+"일치를 보관합니다."]));
+  // 지금 파일로 저장 / 파일에서 불러오기
+  const act=D({style:{display:"flex",gap:"6px",marginBottom:"12px",flexWrap:"wrap"}});
+  act.appendChild(Bt({className:"btn btn-ghost",onClick:bkDownload},["💾 지금 파일로 저장"]));
+  const fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";fi.style.display="none";
+  fi.addEventListener("change",()=>{
+    const f=fi.files&&fi.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const d=JSON.parse(r.result);
+        if(!bkLooksValid(d)){alert("올바른 백업 파일이 아닙니다.");return;}
+        askRestore(d,"파일 "+f.name,bkSummary(d));
+      }catch(e){alert("파일을 읽을 수 없습니다: "+e.message);}
+    };
+    r.readAsText(f);
+  });
+  act.appendChild(Bt({className:"btn btn-ghost",onClick:()=>fi.click()},["📂 파일에서 불러오기"]));
+  act.appendChild(fi);
+  modal.appendChild(act);
+  const box=D({});modal.appendChild(box);
+  box.appendChild(D({style:{color:TS,fontSize:"12px"}},["백업 목록을 불러오는 중..."]));
+  const fmtSum=x=>"학생 "+x.students+"명 · 시간표 "+x.slots+"칸 · 아란/재원 "+x.kidSlots+"칸 · 출결 "+x.attDays+"일";
+  function askRestore(data,label,sum){
+    const cv=D({style:{position:"fixed",inset:"0",background:"rgba(0,0,0,.45)",zIndex:"200",display:"flex",alignItems:"center",justifyContent:"center"}});
+    const bx=D({style:{background:"#fff",borderRadius:"12px",padding:"18px",width:"min(420px,92vw)"}});
+    bx.appendChild(D({style:{fontWeight:"900",fontSize:"14px",marginBottom:"8px",color:"#d04040"}},["정말 복원할까요?"]));
+    bx.appendChild(D({style:{fontSize:"12px",lineHeight:"1.7",color:TM,marginBottom:"12px"}},[
+      label+" 시점으로 전체 데이터를 되돌립니다.\n"+fmtSum(sum)+"\n\n복원 직전의 현재 데이터는 별도로 보관되어, 잘못 복원해도 다시 되돌릴 수 있습니다. 열려 있는 다른 기기도 복원된 데이터로 바뀝니다."]));
+    bx.firstChild.nextSibling.style.whiteSpace="pre-line";
+    const row=D({style:{display:"flex",gap:"6px"}});
+    row.appendChild(Bt({className:"btn btn-ghost",style:{flex:"1",justifyContent:"center"},onClick:()=>cv.remove()},["취소"]));
+    row.appendChild(Bt({className:"btn",style:{flex:"1",justifyContent:"center",background:"#d04040",color:"#fff"},onClick:async()=>{
+      try{await restoreFromData(data,label);cv.remove();ov.remove();}
+      catch(e){alert("복원 실패: "+e.message);cv.remove();}
+    }},["복원하기"]));
+    bx.appendChild(row);cv.appendChild(bx);document.body.appendChild(cv);
+  }
+  bkList().then(({list,remoteErr})=>{
+    box.innerHTML="";
+    if(remoteErr)box.appendChild(D({style:{fontSize:"11px",color:"#b02020",background:"#fde8e8",borderRadius:"8px",padding:"7px 10px",marginBottom:"8px",lineHeight:"1.6"}},[
+      "클라우드 백업을 읽지 못했습니다(Firebase 보안 규칙에서 backup_ 문서 접근이 막혀 있을 수 있어요). 이 기기에 저장된 백업만 표시합니다. 원인: "+remoteErr]));
+    else if(S.backupErr)box.appendChild(D({style:{fontSize:"11px",color:"#b02020",background:"#fde8e8",borderRadius:"8px",padding:"7px 10px",marginBottom:"8px",lineHeight:"1.6"}},["오늘 자동 백업을 클라우드에 저장하지 못했습니다: "+S.backupErr]));
+    if(!list.length){box.appendChild(D({style:{color:"#bbb",fontSize:"12px"}},["아직 저장된 백업이 없습니다. 내일 처음 접속할 때부터 쌓입니다. (오늘 접속 시 이미 한 번 저장되었다면 새로고침 후 다시 열어 보세요)"]));return;}
+    list.forEach(b=>{
+      const sum=bkSummary(b.data);
+      const row=D({style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"8px",padding:"8px 4px",borderBottom:"1px solid #efe9da"}});
+      const info=D({});
+      info.appendChild(D({style:{fontWeight:"800",fontSize:"13px",color:TM}},[bkLabel(b.date)+(b.src==="cloud"?"  ☁️":"  💻 이 기기")]));
+      info.appendChild(D({style:{fontSize:"11px",color:TS,marginTop:"2px"}},[fmtSum(sum)]));
+      row.appendChild(info);
+      row.appendChild(Bt({className:"btn btn-ghost",onClick:()=>askRestore(b.data,bkLabel(b.date)+(b.date.startsWith("prerestore_")?"":" 백업"),sum)},["♻️ 복원"]));
+      box.appendChild(row);
+    });
+  });
+  const br=D({className:"modal-row",style:{marginTop:"12px"}});
+  br.appendChild(Bt({className:"btn btn-primary",onClick:()=>ov.remove()},["닫기"]));
+  modal.appendChild(br);ov.appendChild(modal);document.body.appendChild(ov);
+}
 function openExportModal(){
   const ov=mkOv(()=>ov.remove());const modal=mkModal(500);
   modal.appendChild(mkTitle("📤","데이터 내보내기"));
@@ -3702,6 +3870,7 @@ function renderChart(){
 // ── 메인 렌더 ────────────────────────────────────────────
 function render(){
   trackRevenueChanges();
+  ensureDailyBackup();
   const root=document.getElementById("app");
   root.innerHTML="";
 
@@ -3774,6 +3943,7 @@ function render(){
       item.addEventListener("click",()=>{S.hdrOtherOpen=false;onClick();});
       return item;
     };
+    menu.appendChild(menuItem("🛟 백업·복원",openBackupModal));
     menu.appendChild(menuItem("📤 내보내기",openExportModal));
     menu.appendChild(menuItem("🖨️ 인쇄",()=>{
       const doPrint=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()));
