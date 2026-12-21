@@ -17,26 +17,26 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f5f3ee;color:#2c2c2c;font-size:13px;}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f3f5fb;color:#2c2c2c;font-size:13px;}
 button{cursor:pointer;font-family:inherit;transition:all .15s;}
 input,textarea,select{font-family:inherit;}
 textarea{resize:vertical;}
 ::-webkit-scrollbar{width:5px;height:5px;}
-::-webkit-scrollbar-track{background:#ede8df;}
-::-webkit-scrollbar-thumb{background:#c8bfb0;border-radius:4px;}
+::-webkit-scrollbar-track{background:#e6eaf5;}
+::-webkit-scrollbar-thumb{background:#b6c0dc;border-radius:4px;}
 #app{min-height:100vh;}
-header{background:linear-gradient(135deg,#161d33,#0e1424);border-bottom:none;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:0 3px 16px rgba(0,0,0,.25);position:relative;}
-header::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;background:#e0a020;border-radius:0 3px 3px 0;}
+header{background:linear-gradient(135deg,#171f4d,#202a5f);border-bottom:none;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:0 3px 16px rgba(0,0,0,.25);position:relative;}
+header::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;background:#fa852c;border-radius:0 3px 3px 0;}
 .logo-wrap{display:flex;flex-direction:column;gap:2px;padding-left:16px;}
 .logo{color:#fff;font-weight:900;font-size:20px;letter-spacing:-.5px;}
-.logo-sub{color:#8892a8;font-size:11px;font-weight:600;letter-spacing:1px;}
-.ver-badge{font-size:10px;color:#b8872a;background:#fdf3de;border:1px solid #e8cc88;border-radius:4px;padding:1px 7px;font-weight:700;margin-left:6px;}
+.logo-sub{color:#9aa6cf;font-size:11px;font-weight:600;letter-spacing:1px;}
+.ver-badge{font-size:10px;color:#ffd9c7;background:rgba(255,122,61,.18);border:1px solid rgba(255,122,61,.5);border-radius:4px;padding:1px 7px;font-weight:700;margin-left:6px;}
 .hdr-pill-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .hdr-pill{display:inline-flex;align-items:center;gap:6px;height:30px;box-sizing:border-box;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:0 5px 0 11px;color:#e4e8f2;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s;}
 .hdr-pill:hover{background:rgba(255,255,255,.09);}
 .hdr-pill .pv{border-radius:999px;padding:2px 8px;font-weight:900;font-size:10.5px;color:#fff;line-height:1;}
-.hdr-pill.blue{border-color:#3d6fd1;}
-.hdr-pill.blue .pv{background:#3d6fd1;}
+.hdr-pill.blue{border-color:#7da4ff;}
+.hdr-pill.blue .pv{background:#5b8cf0;}
 .hdr-pill.green{border-color:#2f8f5c;}
 .hdr-pill.green .pv{background:#2f8f5c;}
 .hdr-pill.amber{border-color:#c06020;}
@@ -46,54 +46,58 @@ header::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4p
 main{padding:20px 28px;display:flex;flex-direction:column;gap:18px;}
 .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;}
 .kpi-card{border-radius:11px;padding:9px 12px;position:relative;overflow:hidden;}
-.kpi-card.dark{background:linear-gradient(135deg,#1b2540,#141b30);color:#fff;box-shadow:0 4px 14px rgba(20,30,60,.25);}
-.kpi-card.light{background:#ffffff;border:1px solid #ddd8c8;}
+.kpi-card.dark{background:linear-gradient(135deg,#1b2456,#141b42);color:#fff;box-shadow:0 4px 14px rgba(20,30,60,.25);}
+.kpi-card.light{background:#ffffff;border:1px solid #c9d2ea;}
 .kpi-lbl{font-size:13px;font-weight:700;opacity:.8;margin-bottom:3px;}
-.kpi-card.light .kpi-lbl{color:#8a8272;}
+.kpi-card.light .kpi-lbl{color:#6b7694;}
 .kpi-val{font-size:28px;font-weight:900;line-height:1.1;}
 .kpi-card.dark .kpi-val{color:#fff;}
 .kpi-sub{font-size:12px;opacity:.7;margin-top:3px;}
 .kpi-bar-track{height:5px;background:rgba(0,0,0,.08);border-radius:4px;margin-top:6px;overflow:hidden;}
 .kpi-card.dark .kpi-bar-track{background:rgba(255,255,255,.15);}
 .kpi-bar-fill{height:100%;border-radius:4px;}
-.tab-nav{display:flex;gap:4px;background:#ffffff;border-radius:12px;padding:5px;border:1px solid #ddd8c8;box-shadow:0 2px 8px rgba(90,70,20,.1);width:fit-content;}
-.tab-btn{padding:8px 20px;border-radius:9px;font-weight:700;font-size:13px;border:none;background:transparent;color:#a49b84;cursor:pointer;}
-.tab-btn.active{background:#a3791f;color:#fff;box-shadow:0 2px 8px rgba(163,121,31,.3);}
-.tab-btn:not(.active):hover{background:#e9dcb8;color:#a3791f;}
-.card{background:#ffffff;border:1px solid #ddd8c8;border-radius:14px;overflow:hidden;box-shadow:0 2px 16px rgba(90,70,20,.1);}
-.card-head{padding:13px 20px;border-bottom:1px solid #e5e0d3;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:linear-gradient(90deg,#f5f3ee,#ffffff);}
-.card-title{font-weight:800;color:#a3791f;font-size:14px;}
+.tab-nav{display:flex;gap:4px;background:#ffffff;border-radius:12px;padding:5px;border:1px solid #c9d2ea;box-shadow:0 2px 8px rgba(26,47,122,.1);width:fit-content;}
+.tab-btn{padding:8px 20px;border-radius:9px;font-weight:700;font-size:13px;border:none;background:transparent;color:#7c88ab;cursor:pointer;}
+.tab-btn.active{background:#f0642a;color:#fff;box-shadow:0 2px 8px rgba(240,100,42,.35);}
+.tab-btn:not(.active):hover{background:#dbe3f7;color:#1a2f7a;}
+.card{background:#ffffff;border:1px solid #c9d2ea;border-radius:14px;overflow:hidden;box-shadow:0 2px 16px rgba(26,47,122,.1);}
+.card-accent{border-top:3px solid var(--ac);box-shadow:0 2px 12px rgba(22,32,106,.10);}
+.card-accent .card-head{background:#fff;border-bottom:1px solid #e8ecf6;padding:11px 18px;}
+.card-accent .card-title{color:#1f2a44;font-size:13px;display:inline-flex;align-items:center;gap:7px;}
+.card-accent .card-title::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--ac);flex:none;}
+.card-head{padding:13px 20px;border-bottom:1px solid #dde3f2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:linear-gradient(90deg,#e4e9f7,#f6f8fd);}
+.card-title{font-weight:800;color:#1a2f7a;font-size:14px;}
 .btn{display:inline-flex;align-items:center;gap:5px;padding:7px 16px;border-radius:9px;font-weight:700;font-size:12px;border:none;outline:none;cursor:pointer;transition:all .15s;}
-.btn-primary{background:#a3791f;color:#fff;box-shadow:0 2px 8px rgba(163,121,31,.25);}
-.btn-primary:hover{background:#8a6419;}
-.btn-ghost{background:#f5f3ee;color:#a3791f;border:1px solid #ddd5c0;}
-.btn-ghost:hover{background:#ece6d5;}
+.btn-primary{background:#f0642a;color:#fff;box-shadow:0 2px 8px rgba(240,100,42,.28);}
+.btn-primary:hover{background:#d9531a;}
+.btn-ghost{background:#f3f5fb;color:#1a2f7a;border:1px solid #c4cde6;}
+.btn-ghost:hover{background:#d9e1f5;}
 .btn-green{background:#dcece0;color:#2a6a44;border:1px solid #90bc9c;}
 .btn-green:hover{background:#c9e2d0;}
 .tt-wrap{overflow-x:auto;overflow-y:auto;max-height:calc(100vh - 260px);}
 table.tt{border-collapse:separate;border-spacing:0;min-width:700px;width:100%;table-layout:fixed;}
 table.kid-tt{min-width:0;}
-table.tt th,table.tt td{border:0.5px solid #e5e0d3;background-clip:padding-box;}
-table.tt thead th{background:#1b2540;font-weight:800;font-size:13px;letter-spacing:2px;padding:10px;text-align:center;color:#cfd6ea;position:sticky;top:0;z-index:15;}
-table.tt .time-col{background:#f5f3ee;text-align:right;padding:0 8px;font-size:17px;font-weight:800;color:#8a8272;white-space:nowrap;vertical-align:middle;width:60px;}
+table.tt th,table.tt td{border:0.5px solid #dde3f2;background-clip:padding-box;}
+table.tt thead th{background:#1b2456;font-weight:800;font-size:13px;letter-spacing:2px;padding:10px;text-align:center;color:#e3e9ff;position:sticky;top:0;z-index:15;}
+table.tt .time-col{background:#f3f5fb;text-align:right;padding:0 8px;font-size:17px;font-weight:800;color:#6b7694;white-space:nowrap;vertical-align:middle;width:60px;}
 table.kid-tt .time-col{font-size:11px;padding:0 6px;width:48px;}
 table.kid-tt .ap-col{font-size:8px;letter-spacing:2px;}
 table.kid-tt .slot-name{font-size:11px;line-height:1.3;padding:0 3px;}
 table.tt .ap-col{text-align:center;font-weight:900;font-size:10px;writing-mode:vertical-rl;letter-spacing:4px;padding:3px 2px;width:18px;}
-table.tt .empty-cell{background:#fafaf7;cursor:pointer;min-width:100px;}
-table.tt .empty-cell:hover{background:#ece6d5;}
+table.tt .empty-cell{background:#fafbfe;cursor:pointer;min-width:100px;}
+table.tt .empty-cell:hover{background:#d9e1f5;}
 table.tt .slot-cell{cursor:default;min-width:100px;padding:7px 9px;vertical-align:top;}
 table.kid-tt .slot-cell{padding:2px 6px;}
 table.kid-tt th{font-size:11px;padding:4px;}
 .slot-grade{font-size:18px;font-weight:800;margin-bottom:3px;line-height:1.4;cursor:pointer;opacity:.9;}
 .slot-name{display:inline-block;font-size:16px;font-weight:700;line-height:1.8;cursor:pointer;padding:1px 6px;border-radius:4px;}
 .leg-badge{border-radius:5px;padding:2px 9px;font-size:11px;font-weight:700;}
-table.tt tbody tr:hover td.time-col{background:#ece6d5;color:#a3791f;font-weight:900;}
+table.tt tbody tr:hover td.time-col{background:#d9e1f5;color:#1a2f7a;font-weight:900;}
 table.stat{width:100%;border-collapse:collapse;font-size:12px;}
-table.stat th,table.stat td{border:1px solid #e5e0d3;padding:10px 14px;}
-table.stat thead th{background:#1b2540;color:#cfd6ea;font-weight:700;}
-table.stat tbody tr:hover{background:#f5f3ee;}
-table.stat tfoot td{background:#f0ece0;font-weight:800;}
+table.stat th,table.stat td{border:1px solid #dde3f2;padding:10px 14px;}
+table.stat thead th{background:#1b2456;color:#e3e9ff;font-weight:700;}
+table.stat tbody tr:hover{background:#f3f5fb;}
+table.stat tfoot td{background:#e6ebf7;font-weight:800;}
 .fee-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
 .fee-group{display:flex;flex-direction:column;gap:14px;}
 .fee-card{background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08);}
@@ -102,15 +106,15 @@ table.stat tfoot td{background:#f0ece0;font-weight:800;}
 .st-chip{border-radius:8px;padding:5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;transition:filter .12s;}
 .st-chip:hover{filter:brightness(.93);}
 table.att-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;}
-table.att-tbl th,table.att-tbl td{border:1px solid #e5e0d3;padding:6px 3px;text-align:center;}
-table.att-tbl thead th{background:#1b2540;font-weight:700;color:#cfd6ea;position:sticky;top:0;z-index:20;}
-table.att-tbl tbody tr:hover{background:#f5f3ee;}
+table.att-tbl th,table.att-tbl td{border:1px solid #dde3f2;padding:6px 3px;text-align:center;}
+table.att-tbl thead th{background:#1b2456;font-weight:700;color:#e3e9ff;position:sticky;top:0;z-index:20;}
+table.att-tbl tbody tr:hover{background:#f3f5fb;}
 .overlay{position:fixed;inset:0;background:rgba(20,15,5,.5);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
-.modal{background:#ffffff;border-radius:18px;padding:28px;max-height:90vh;overflow-y:auto;box-shadow:0 16px 56px rgba(30,20,5,.3);border:1px solid #e5e0d3;}
-.modal-title{font-weight:800;font-size:15px;margin-bottom:16px;color:#a3791f;display:flex;align-items:center;gap:7px;}
-.field-label{font-size:11px;color:#8a8272;font-weight:700;margin-bottom:5px;letter-spacing:.5px;display:block;}
-.field-input{width:100%;border:1px solid #ddd8c8;border-radius:9px;padding:8px 12px;font-size:13px;outline:none;background:#f5f3ee;color:#2c2c2c;transition:border-color .1s;}
-.field-input:focus{border-color:#a3791f;background:#ffffff;}
+.modal{background:#ffffff;border-radius:18px;padding:28px;max-height:90vh;overflow-y:auto;box-shadow:0 16px 56px rgba(30,20,5,.3);border:1px solid #dde3f2;}
+.modal-title{font-weight:800;font-size:15px;margin-bottom:16px;color:#1a2f7a;display:flex;align-items:center;gap:7px;}
+.field-label{font-size:11px;color:#6b7694;font-weight:700;margin-bottom:5px;letter-spacing:.5px;display:block;}
+.field-input{width:100%;border:1px solid #c9d2ea;border-radius:9px;padding:8px 12px;font-size:13px;outline:none;background:#f3f5fb;color:#2c2c2c;transition:border-color .1s;}
+.field-input:focus{border-color:#1a2f7a;background:#ffffff;}
 .cat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;}
 .cat-btn{padding:7px 6px;border-radius:8px;font-size:11px;text-align:center;cursor:pointer;border-width:1.5px;border-style:solid;}
 .span-row{display:flex;gap:4px;}
@@ -118,16 +122,18 @@ table.att-tbl tbody tr:hover{background:#f5f3ee;}
 .fee-calc-card{border-radius:10px;padding:10px 13px;margin-bottom:6px;border-width:1.5px;border-style:solid;}
 .modal-row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
 .month-nav{display:flex;align-items:center;gap:10px;}
-.month-lbl{font-weight:800;font-size:14px;color:#665f4d;min-width:70px;text-align:center;}
+.month-lbl{font-weight:800;font-size:14px;color:#3f4a6b;min-width:70px;text-align:center;}
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;}
 .chart-box{position:relative;height:190px;}
-.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 20px;border-top:1px solid #e5e0d3;}
-.summary-item{text-align:center;background:#f5f3ee;border-radius:10px;padding:14px 0;}
-.summary-val{font-size:20px;font-weight:900;color:#a3791f;}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 20px;border-top:1px solid #dde3f2;}
+.summary-item{text-align:center;background:#f3f5fb;border-radius:10px;padding:14px 0;}
+.summary-val{font-size:20px;font-weight:900;color:#1a2f7a;}
 .summary-sub{font-size:11px;color:#aaa;margin-top:3px;}
 .save-badge{font-size:11px;border-radius:6px;padding:3px 9px;}
 @media print{
   @page{size:A4 landscape;margin:8mm;}
+  .tt-special{page-break-before:always;}
+  .tt-section{margin-bottom:0!important;}
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important;}
   header .hdr-right,.tab-nav,.no-print{display:none!important;}
   header{background:#fff!important;box-shadow:none!important;padding:0 0 8px 0!important;}
@@ -248,13 +254,13 @@ function getMetaFeeOverride(store,name,cat){
 // 분류별 기본 수업 길이 (span: 1=30분,2=1시간,3=1.5시간,4=2시간)
 const DEFAULT_SPAN={초등_이지:"3",중등_플라톤:"3",중등_이지:"4",고등_개인:"4"};
 const CC={
-  초등_플라톤:{t:"#3a6ea8",bg:"#dce8f8",bd:"#9cc0ec",li:"#edf4fc"},
-  초등_이지:  {t:"#5a95cc",bg:"#e4f1ff",bd:"#a8d0f0",li:"#f0f8ff"},
-  중등_플라톤:{t:"#2a4d8f",bg:"#d6e0f5",bd:"#8aa4dc",li:"#eef2fb"},
-  중등_이지:  {t:"#3a9a5c",bg:"#dcf2e8",bd:"#90d4ac",li:"#ebfaf3"},
-  중등_이지수능:{t:"#2a7a4a",bg:"#cceadc",bd:"#80c8a0",li:"#e5f7ee"},
-  고등_이지수능:{t:"#c06020",bg:"#fce4d0",bd:"#f0a870",li:"#fff0e4"},
-  고등_개인:  {t:"#9a48a8",bg:"#f2e4f8",bd:"#d490d8",li:"#faeeff"},
+  초등_플라톤:{t:"#1f4aa8",bg:"#dbe8fb",bd:"#3b6fd4",li:"#eaf2fd"},
+  초등_이지:  {t:"#1a78b8",bg:"#d8eefb",bd:"#4aa3de",li:"#e9f6fd"},
+  중등_플라톤:{t:"#2a3fa0",bg:"#d9defa",bd:"#5468d4",li:"#eceffc"},
+  중등_이지:  {t:"#1b714a",bg:"#d6f0e2",bd:"#2e9d6a",li:"#e8f7ef"},
+  중등_이지수능:{t:"#126b68",bg:"#d2f0ee",bd:"#1f9a96",li:"#e5f7f6"},
+  고등_이지수능:{t:"#8a6700",bg:"#fff0b8",bd:"#d9a400",li:"#fff7d9"},
+  고등_개인:  {t:"#a02461",bg:"#fbdcea",bd:"#d1488a",li:"#fdeaf3"},
 };
 const CATS2=[
   {key:"역사특강_34",label:"역사특강(3·4학년)",sub:"역사"},
@@ -302,7 +308,7 @@ function getStudentLevel(s){
   if(g.startsWith("고"))return "고등";
   return LEVEL_MAP[s.cat]||"초등";
 }
-const GOLD="#a3791f",BORDER="#ddd8c8",TS="#888",TM="#2c2c2c";
+const GOLD="#1a2f7a",BORDER="#c9d2ea",TS="#888",TM="#2c2c2c";
 const STAT_PASSWORD="1101"; // 통계 탭 접근 비밀번호
 const DAYS=["월","화","수","목","금","토","일"];
 const GROUPS=[{cats:["초등_플라톤","초등_이지"]},{cats:["중등_플라톤","중등_이지"]},{cats:["중등_이지수능","고등_이지수능"]},{cats:["고등_개인"]}];
@@ -361,12 +367,12 @@ const KID_CATS=[
   {key:"기타",label:"기타"},
 ];
 const KID_CC={
-  학교:{t:"#3a6ea8",bg:"#dce8f8",bd:"#9cc0ec",li:"#edf4fc"},
-  학원:{t:"#2a4d8f",bg:"#d6e0f5",bd:"#8aa4dc",li:"#eef2fb"},
-  운동:{t:"#c06020",bg:"#fce4d0",bd:"#f0a870",li:"#fff0e4"},
-  예체능:{t:"#9a48a8",bg:"#f2e4f8",bd:"#d490d8",li:"#faeeff"},
-  개인:{t:"#3a9a5c",bg:"#dcf2e8",bd:"#90d4ac",li:"#ebfaf3"},
-  기타:{t:"#888888",bg:"#ececec",bd:"#cccccc",li:"#f6f6f6"},
+  학교:{t:"#1f4aa8",bg:"#dbe8fb",bd:"#3b6fd4",li:"#eaf2fd"},
+  학원:{t:"#2a3fa0",bg:"#d9defa",bd:"#5468d4",li:"#eceffc"},
+  운동:{t:"#a8540c",bg:"#ffe4c7",bd:"#e07a1f",li:"#fff1e0"},
+  예체능:{t:"#5a2fae",bg:"#e8dcf9",bd:"#7b4fd0",li:"#f3ecfd"},
+  개인:{t:"#1b714a",bg:"#d6f0e2",bd:"#2e9d6a",li:"#e8f7ef"},
+  기타:{t:"#5f6b78",bg:"#e6e9ee",bd:"#aab3bf",li:"#f2f4f7"},
 };
 
 // ── 초기 데이터 ──────────────────────────────────────────
@@ -487,7 +493,7 @@ let autoSaveTimer=null,isApplyingRemote=false,firstSnapshotReceived=false;
 let lastKnownRemoteTs=0; // 마지막으로 확인한 서버 데이터의 저장 시각(_ts) - 뒤늦게 도착한 옛날 데이터로 덮어쓰기 방지용
 let lastSavedJSON=null; // 마지막으로 저장(전송)한 데이터의 스냅샷 - 불필요한 재저장/재렌더 루프 방지
 const MY_ID=Math.random().toString(36).slice(2)+Date.now();
-function packData(){return{sch:S.sch,bf:S.bf,elemPlatonFees:S.elemPlatonFees,meta:S.meta,att:S.att,memo:S.memo,sched:S.sched,revHistory:S.revHistory,sch2:S.sch2,bf2:S.bf2,meta2:S.meta2,att2:S.att2,makeup:S.makeup,attMigrated:S.attMigrated,kids:S.kids,revLog:S.revLog,revBase:S.revBase};}
+function packData(){return{spReset2027:S.spReset2027,sch:S.sch,bf:S.bf,elemPlatonFees:S.elemPlatonFees,meta:S.meta,att:S.att,memo:S.memo,sched:S.sched,revHistory:S.revHistory,sch2:S.sch2,bf2:S.bf2,meta2:S.meta2,att2:S.att2,makeup:S.makeup,attMigrated:S.attMigrated,kids:S.kids,revLog:S.revLog,revBase:S.revBase};}
 function applyData(d){
   if(d.sch&&d.sch.length)S.sch=d.sch;
   if(d.bf)S.bf={...BFD_INIT,...d.bf};
@@ -497,6 +503,7 @@ function applyData(d){
   if(d.memo)S.memo=d.memo;
   if(d.sched)S.sched=d.sched;
   if(d.revHistory)S.revHistory={...S.revHistory,...d.revHistory};
+  if(d.spReset2027)S.spReset2027=true; // 한 번 true가 되면 되돌리지 않음(옛 백업을 복원해도 다시 초기화되지 않도록)
   S.revLog=d.revLog||[];
   S.revBase=d.revBase||null;
   if(d.sch2)S.sch2=d.sch2;
@@ -730,7 +737,7 @@ function renderRevChangeCard(){
       if(!e.items){nUnk++;return;}
       e.items.forEach(i=>{if(UP.includes(i.type))nIn++;else if(DOWN.includes(i.type))nOut++;else nChg++;});
     });
-    const mh=D({style:{background:"#f5edd8",border:`1px solid ${BORDER}`,borderRadius:"8px",padding:"7px 10px",margin:"6px 0 6px",fontSize:"12px",fontWeight:"800",color:GOLD}});
+    const mh=D({style:{background:"#e4e9f7",border:`1px solid ${BORDER}`,borderRadius:"8px",padding:"7px 10px",margin:"6px 0 6px",fontSize:"12px",fontWeight:"800",color:GOLD}});
     mh.appendChild(document.createTextNode(ymLabel(ym)+" · 순변동 "+fmtWonDelta(net)));
     mh.appendChild(Sp({style:{fontWeight:"600",color:TS,marginLeft:"8px"}},["증가 "+nIn+" · 감소 "+nOut+" · 변경 "+nChg+(nUnk?" · 추정 "+nUnk+"건":"")]));
     const curYM=toYM(new Date());
@@ -743,7 +750,7 @@ function renderRevChangeCard(){
     const rowsWrap=D({});
     list.forEach(e=>{
       const delta=e.to-e.from;
-      const row=D({style:{borderBottom:"1px solid #efe9da",padding:"7px 4px"}});
+      const row=D({style:{borderBottom:"1px solid #e3e8f5",padding:"7px 4px"}});
       const top=D({style:{display:"flex",alignItems:"baseline",gap:"8px",flexWrap:"wrap"}});
       top.appendChild(Sp({style:{fontWeight:"800",fontSize:"13px",color:TM,minWidth:"44px"}},[Number(e.date.slice(5,7))+"/"+Number(e.date.slice(8,10))]));
       top.appendChild(Sp({style:{fontWeight:"900",fontSize:"13px",color:delta>0?"#2a8a50":"#d04040"}},[fmtWonDelta(delta)]));
@@ -799,7 +806,7 @@ const lastLabelPlugin={
       const point=meta.data[idx];const value=dataset.data[idx];
       if(point==null||value==null)return;
       ctx.save();
-      ctx.fillStyle="#b8872a";
+      ctx.fillStyle="#2c4bb0";
       ctx.font="700 12px sans-serif";
       ctx.textAlign="left";
       ctx.textBaseline="middle";
@@ -846,12 +853,12 @@ function openMakeupModal(dateKey,editId){
   const catGrid=D({className:"cat-grid",style:{marginBottom:"12px"}});
   function buildCatGrid(){
     catGrid.innerHTML="";
-    const noneBtn=Bt({className:"cat-btn",style:{borderColor:!selectedCat?GOLD:BORDER,background:!selectedCat?"#f5edd8":"#faf8f4",color:!selectedCat?GOLD:TS,fontWeight:!selectedCat?"800":"400"},
+    const noneBtn=Bt({className:"cat-btn",style:{borderColor:!selectedCat?GOLD:BORDER,background:!selectedCat?"#e4e9f7":"#f8f9fd",color:!selectedCat?GOLD:TS,fontWeight:!selectedCat?"800":"400"},
       onClick:()=>{selectedCat="";buildCatGrid();}},["미지정(전체표시)"]);
     catGrid.appendChild(noneBtn);
     CATS.forEach(c=>{
       const cc=CC[c.key],sel=selectedCat===c.key;
-      catGrid.appendChild(Bt({className:"cat-btn",style:{borderColor:sel?cc.t:BORDER,background:sel?cc.bg:"#faf8f4",color:sel?cc.t:TS,fontWeight:sel?"800":"400"},
+      catGrid.appendChild(Bt({className:"cat-btn",style:{borderColor:sel?cc.t:BORDER,background:sel?cc.bg:"#f8f9fd",color:sel?cc.t:TS,fontWeight:sel?"800":"400"},
         onClick:()=>{selectedCat=c.key;buildCatGrid();}},[c.label]));
     });
   }
@@ -886,13 +893,13 @@ function openMakeupModal(dateKey,editId){
   ov.appendChild(modal);document.body.appendChild(ov);
 }
 function renderScheduleCalendar(){
-  const card=D({className:"card"});
+  const card=accentCard("#ff7a3d");
   const head=D({className:"card-head"});
-  head.appendChild(Sp({className:"card-title"},["🗓️ 월별 주요일정"]));
+  head.appendChild(Sp({className:"card-title"},["월별 주요일정"]));
   const nav=D({className:"month-nav"});
-  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"16px"},onClick:()=>{S.calMonth=ymAdd(S.calMonth,-1);render();}},["◀"]));
+  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"16px"},onClick:()=>{S.calMonth=ymAdd(S.calMonth,-1);render();}},["◀"]));
   nav.appendChild(Sp({className:"month-lbl",style:{fontSize:"15px"}},[ymLabel(S.calMonth)]));
-  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"16px"},onClick:()=>{S.calMonth=ymAdd(S.calMonth,1);render();}},["▶"]));
+  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"16px"},onClick:()=>{S.calMonth=ymAdd(S.calMonth,1);render();}},["▶"]));
   head.appendChild(nav);
   card.appendChild(head);
 
@@ -922,15 +929,15 @@ function renderScheduleCalendar(){
     const hasMakeup=S.makeup.some(mk=>mk.date===dk);
     const isToday=dk===todayKey;
     const isSel=dk===selDate;
-    const cell=D({style:{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",borderRadius:"6px",padding:"4px 2px",cursor:"pointer",background:isSel?"#ece6d5":hasMemo?"#fffbe0":"transparent",border:isSel?`1.5px solid ${GOLD}`:isToday?"1.5px solid #cfe0f0":"1px solid transparent"}});
+    const cell=D({style:{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",borderRadius:"6px",padding:"4px 2px",cursor:"pointer",background:isSel?"#d9e1f5":hasMemo?"#fffbe0":"transparent",border:isSel?`1.5px solid ${GOLD}`:isToday?"1.5px solid #cfe0f0":"1px solid transparent"}});
     cell.appendChild(D({style:{fontSize:"19px",color:wd===0?"#d04040":wd===6?"#3a6ea8":"#666",fontWeight:isSel||isToday?"900":"700"}},[String(d)]));
     const dotWrap=D({style:{display:"flex",justifyContent:"center",gap:"3px",marginTop:"2px"}});
     if(hasMemo)dotWrap.appendChild(D({style:{width:"5px",height:"5px",borderRadius:"50%",background:GOLD}}));
     if(hasMakeup)dotWrap.appendChild(D({style:{width:"5px",height:"5px",borderRadius:"50%",background:"#e08020"}}));
     if(hasMemo||hasMakeup)cell.appendChild(dotWrap);
     cell.addEventListener("click",()=>{S.viewDate=dk;S.kidViewDate=dk;S.kidCalMonth=dk.slice(0,7);render();});
-    cell.addEventListener("mouseenter",()=>{if(!isSel)cell.style.background="#f0ece0";});
-    cell.addEventListener("mouseleave",()=>{cell.style.background=isSel?"#ece6d5":hasMemo?"#fffbe0":"transparent";});
+    cell.addEventListener("mouseenter",()=>{if(!isSel)cell.style.background="#e6ebf7";});
+    cell.addEventListener("mouseleave",()=>{cell.style.background=isSel?"#d9e1f5":hasMemo?"#fffbe0":"transparent";});
     row.appendChild(cell);col++;
     if(col%7===0){weeksRows.push(row);row=D({style:{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:"2px",marginBottom:"2px",flex:"1"}});}
   }
@@ -945,7 +952,7 @@ function renderScheduleCalendar(){
   selHead.appendChild(Bt({className:"btn btn-ghost",style:{fontSize:"13px",padding:"3px 9px"},onClick:()=>openScheduleModal(selDate)},[S.sched[selDate]?"✏️ 편집":"➕ 추가"]));
   memoCol.appendChild(selHead);
   if(S.sched[selDate]){
-    memoCol.appendChild(D({style:{fontSize:"16px",color:TM,background:"#f5f3ee",border:`1px solid ${BORDER}`,borderRadius:"8px",padding:"10px 12px",whiteSpace:"pre-wrap",minHeight:"36px"}},[S.sched[selDate]]));
+    memoCol.appendChild(D({style:{fontSize:"16px",color:TM,background:"#f3f5fb",border:`1px solid ${BORDER}`,borderRadius:"8px",padding:"10px 12px",whiteSpace:"pre-wrap",minHeight:"36px"}},[S.sched[selDate]]));
   } else {
     memoCol.appendChild(D({style:{fontSize:"15px",color:"#ccc",border:`1px dashed ${BORDER}`,borderRadius:"8px",padding:"10px 12px"}},["등록된 일정이 없습니다."]));
   }
@@ -962,7 +969,7 @@ function renderScheduleCalendar(){
       const row=D({style:{fontSize:"15px",color:"#8a6419",background:"#fff3d6",border:"1px solid #e8b448",borderRadius:"8px",padding:"7px 10px",cursor:"pointer",flexShrink:"0"},onClick:()=>openMakeupModal(selDate,mk.id)});
       row.appendChild(Sp({style:{fontWeight:"800"}},[mk.time.replace(/[AP]M /,"")+(mk.cat?" · "+(CATS.find(c=>c.key===mk.cat)?.label||""):"")+(mk.grade?" · "+mk.grade:"")]));
       row.appendChild(D({style:{marginTop:"2px",color:"#8a6419"}},[mk.names.join(", ")]));
-      if(mk.desc)row.appendChild(D({style:{marginTop:"3px",fontSize:"14px",color:"#a3791f",whiteSpace:"pre-wrap"}},[mk.desc]));
+      if(mk.desc)row.appendChild(D({style:{marginTop:"3px",fontSize:"14px",color:"#1a2f7a",whiteSpace:"pre-wrap"}},[mk.desc]));
       mkWrap.appendChild(row);
     });
     memoCol.appendChild(mkWrap);
@@ -979,7 +986,7 @@ function applyBadgeStyle(el,status){
   const ok=status.startsWith("🟢")||status.startsWith("🔄");
   const bad=status.startsWith("❌");
   el.style.color=ok?"#3a9a5c":bad?"#e05a5a":"#999";
-  el.style.background=ok?"#eafaf2":bad?"#fff0f0":"#f5f3ee";
+  el.style.background=ok?"#eafaf2":bad?"#fff0f0":"#f3f5fb";
 }
 function updateSyncBadge(){
   const el=document.getElementById("syncBadge");
@@ -1287,15 +1294,15 @@ function renderTodayCard(){
   // 해당 날짜로 예약된 보강(정규 시간표와 무관하게 특정 날짜에만 추가된 수업)
   const makeupSlots=S.makeup.filter(mk=>mk.date===dateKey).map(mk=>({id:mk.id,time:mk.time,cat:mk.cat,grade:mk.grade,names:mk.names,desc:mk.desc,isSpecial:false,isMakeup:true}));
   const slots=[...mainSlots,...specialSlots,...makeupSlots].sort((a,b)=>AK.indexOf(a.time)-AK.indexOf(b.time));
-  const card=D({className:"card"});
+  const card=accentCard("#3b6fd4");
   const head=D({className:"card-head"});
   const headLeft=D({style:{display:"flex",alignItems:"center",gap:"10px",flexWrap:"wrap"}});
-  headLeft.appendChild(Sp({className:"card-title"},["📌 플라톤 이지국어 "+(isToday?"오늘 수업":"수업")+" ("+dayName+") · "+(today.getMonth()+1)+"월 "+today.getDate()+"일"+(isToday?"":"")+(activeRound?" · 🏖 특강 "+ROUND_MAP[activeRound].short+" 기간":"")]));
+  headLeft.appendChild(Sp({className:"card-title"},["플라톤 이지국어 "+(isToday?"오늘 수업":"수업")+" ("+dayName+") · "+(today.getMonth()+1)+"월 "+today.getDate()+"일"+(isToday?"":"")+(activeRound?" · 🏖 특강 "+ROUND_MAP[activeRound].short+" 기간":"")]));
   head.appendChild(headLeft);
   const navWrap=D({className:"no-print",style:{display:"flex",alignItems:"center",gap:"4px"}});
-  navWrap.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"12px",cursor:"pointer"},title:"이전 날",onClick:()=>{S.viewDate=addDaysToKey(S.viewDate,-1);S.calMonth=S.viewDate.slice(0,7);render();}},["◀"]));
-  if(!isToday)navWrap.appendChild(Bt({style:{fontSize:"11px",color:GOLD,background:"#f5edd8",border:`1px solid ${BORDER}`,borderRadius:"7px",padding:"5px 10px",cursor:"pointer",fontWeight:"700"},onClick:()=>{S.viewDate=toISODate(new Date());S.calMonth=S.viewDate.slice(0,7);render();}},["오늘"]));
-  navWrap.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"12px",cursor:"pointer"},title:"다음 날",onClick:()=>{S.viewDate=addDaysToKey(S.viewDate,1);S.calMonth=S.viewDate.slice(0,7);render();}},["▶"]));
+  navWrap.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"12px",cursor:"pointer"},title:"이전 날",onClick:()=>{S.viewDate=addDaysToKey(S.viewDate,-1);S.calMonth=S.viewDate.slice(0,7);render();}},["◀"]));
+  if(!isToday)navWrap.appendChild(Bt({style:{fontSize:"11px",color:GOLD,background:"#e4e9f7",border:`1px solid ${BORDER}`,borderRadius:"7px",padding:"5px 10px",cursor:"pointer",fontWeight:"700"},onClick:()=>{S.viewDate=toISODate(new Date());S.calMonth=S.viewDate.slice(0,7);render();}},["오늘"]));
+  navWrap.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"12px",cursor:"pointer"},title:"다음 날",onClick:()=>{S.viewDate=addDaysToKey(S.viewDate,1);S.calMonth=S.viewDate.slice(0,7);render();}},["▶"]));
   head.appendChild(navWrap);
   card.appendChild(head);
   const body=D({style:{padding:"14px 20px",display:"flex",flexDirection:"column",gap:"8px"}});
@@ -1341,7 +1348,7 @@ function renderTodayCard(){
           }},[n+(v?" "+(v==="O"?"✓":v==="X"?"✗":v==="D"?"D":""):"")]);
         chips.appendChild(chip);
       });
-      if(slot.isMakeup&&slot.desc)chips.appendChild(Sp({style:{fontSize:"13px",fontWeight:"700",color:"#a3791f"}},["📝 "+slot.desc]));
+      if(slot.isMakeup&&slot.desc)chips.appendChild(Sp({style:{fontSize:"13px",fontWeight:"700",color:"#1a2f7a"}},["📝 "+slot.desc]));
       if(slot.isMakeup)chips.appendChild(Bt({style:{border:"none",background:"none",color:"#c07020",fontSize:"11px",cursor:"pointer",textDecoration:"underline"},onClick:()=>openMakeupModal(dateKey,slot.id)},["편집"]));
       row.appendChild(chips);
       body.appendChild(row);
@@ -1412,6 +1419,8 @@ const Sp=(a,c=[])=>h("span",a,c);
 const Bt=(a,c=[])=>h("button",a,c);
 const Inp=(a)=>h("input",a);
 const Ta=(a,c=[])=>h("textarea",a,c);
+// 상단 카드: 위쪽 색 띠 + 색 사각 마커 제목(--ac 변수로 색 지정)
+const accentCard=(color)=>{const c=D({className:"card card-accent"});c.style.setProperty("--ac",color);return c;};
 const mkOv=(cb)=>{const o=D({className:"overlay"});o.addEventListener("click",cb);return o;};
 const mkModal=(w=400)=>{const m=D({className:"modal",style:{width:w+"px"}});m.addEventListener("click",e=>e.stopPropagation());return m;};
 const mkTitle=(icon,txt)=>D({className:"modal-title"},[Sp({},[icon+" "]),document.createTextNode(txt)]);
@@ -1691,7 +1700,7 @@ function openCellModal(time,day,src="main"){
     modal.appendChild(fLbl("분류"));
     const cg=D({className:"cat-grid",style:{marginBottom:"14px"}});
     store.cats.forEach(c=>{const cc=store.cc[c.key],sel=ms.cat===c.key;
-      cg.appendChild(Bt({className:"cat-btn",style:{borderColor:sel?cc.t:BORDER,background:sel?cc.bg:"#faf8f4",color:sel?cc.t:TS,fontWeight:sel?"800":"400"},
+      cg.appendChild(Bt({className:"cat-btn",style:{borderColor:sel?cc.t:BORDER,background:sel?cc.bg:"#f8f9fd",color:sel?cc.t:TS,fontWeight:sel?"800":"400"},
         onClick:()=>{
           ms.cat=c.key;
           if(!ms.sid&&DEFAULT_SPAN[c.key])ms.span=DEFAULT_SPAN[c.key];
@@ -1714,7 +1723,7 @@ function openCellModal(time,day,src="main"){
     const sr=D({className:"span-row"});
     [{v:"1",l:"30분"},{v:"2",l:"1시간"},{v:"3",l:"1.5h"},{v:"4",l:"2시간"}].forEach(o=>{
       const sel=ms.span===o.v;
-      sr.appendChild(Bt({className:"span-btn",style:{borderColor:sel?GOLD:BORDER,background:sel?"#f5edd8":"#f5f3ee",color:sel?GOLD:TS,fontWeight:sel?"800":"400"},
+      sr.appendChild(Bt({className:"span-btn",style:{borderColor:sel?GOLD:BORDER,background:sel?"#e4e9f7":"#f3f5fb",color:sel?GOLD:TS,fontWeight:sel?"800":"400"},
         onClick:()=>{ms.span=o.v;rebuild();}},[o.l]));
     });
     sd.appendChild(sr);r2.appendChild(sd);modal.appendChild(r2);
@@ -1770,7 +1779,7 @@ function openCellModal(time,day,src="main"){
         const catRow=D({style:{display:"flex",gap:"3px",flexWrap:"wrap",marginBottom:"6px"}});
         store.cats.forEach(c=>{
           const sel=siCat===c.key;const cc3=store.cc[c.key];
-          catRow.appendChild(Bt({style:{padding:"2px 7px",borderRadius:"6px",border:`1px solid ${sel?cc3.t:BORDER}`,background:sel?cc3.bg:"#faf8f4",color:sel?cc3.t:TS,fontWeight:sel?"800":"400",fontSize:"10px",cursor:"pointer"},
+          catRow.appendChild(Bt({style:{padding:"2px 7px",borderRadius:"6px",border:`1px solid ${sel?cc3.t:BORDER}`,background:sel?cc3.bg:"#f8f9fd",color:sel?cc3.t:TS,fontWeight:sel?"800":"400",fontSize:"10px",cursor:"pointer"},
             onClick:()=>{
               ms.stInfos[i]={...ms.stInfos[i],cat:c.key,fee:si.free?0:(getMetaFeeOverride(store,si.name,c.key)!==undefined?getMetaFeeOverride(store,si.name,c.key):getBaseFee(store,c.key,ms.grade))};
               rebuildFee();
@@ -1844,7 +1853,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
     const tabRow=D({style:{display:"flex",gap:"6px",marginBottom:"18px"}});
     [{t:"info",l:"📋 기본정보"},{t:"memo",l:"📝 수업메모"},{t:"att",l:"📅 출결"}].forEach(({t,l})=>{
       const sel=ms.activeTab===t;
-      tabRow.appendChild(Bt({style:{padding:"6px 16px",borderRadius:"8px",border:`1.5px solid ${sel?GOLD:BORDER}`,background:sel?"#f5edd8":"#f5f3ee",color:sel?GOLD:TS,fontWeight:sel?"800":"400",fontSize:"12px"},
+      tabRow.appendChild(Bt({style:{padding:"6px 16px",borderRadius:"8px",border:`1.5px solid ${sel?GOLD:BORDER}`,background:sel?"#e4e9f7":"#f3f5fb",color:sel?GOLD:TS,fontWeight:sel?"800":"400",fontSize:"12px"},
         onClick:()=>{ms.activeTab=t;build();}},[l]));
     });
     modal.appendChild(tabRow);
@@ -1868,7 +1877,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
         dueList.forEach(({cat,total,due,threshold,key,label,isDue})=>{
           const isEditingDue=ms.editingDueCat===key;
           // 미납(isDue): 경고색 / 진행중(!isDue): 중립색
-          const style=isDue?{bg:"#fff3d6",bd:"#e8b448",tx:"#8a6419"}:{bg:"#f0ece0",bd:"#ddd8c8",tx:"#8a8272"};
+          const style=isDue?{bg:"#fff3d6",bd:"#e8b448",tx:"#8a6419"}:{bg:"#e6ebf7",bd:"#c9d2ea",tx:"#6b7694"};
           const banner=D({style:{background:style.bg,border:`1.5px solid ${style.bd}`,borderRadius:"9px",padding:"9px 12px",fontSize:"12px",fontWeight:"800",color:style.tx,display:"flex",alignItems:"center",justifyContent:"space-between",gap:"6px",flexWrap:"wrap"}});
           if(isEditingDue){
             const editWrap=D({style:{display:"flex",alignItems:"center",gap:"6px",flex:"1"}});
@@ -1923,7 +1932,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
             const paidMap=store.meta[ms.name]?.paidUpToByCat||{};
             const remain=Math.max(0,(remainCounts[lr.cat]||0)-(paidMap[lr.cat]||0));
             const cc2=CC[lr.cat];
-            const chip=D({style:{display:"flex",alignItems:"center",gap:"6px",background:"#f5f3ee",borderRadius:"7px",padding:"5px 10px",fontSize:"11px",flexWrap:"wrap"}});
+            const chip=D({style:{display:"flex",alignItems:"center",gap:"6px",background:"#f3f5fb",borderRadius:"7px",padding:"5px 10px",fontSize:"11px",flexWrap:"wrap"}});
             chip.appendChild(Sp({style:{fontSize:"10px",color:cc2?cc2.t:TS,background:cc2?cc2.bg:"#fff",borderRadius:"5px",padding:"1px 6px",fontWeight:"700"}},[CATS.find(c=>c.key===lr.cat)?.label||lr.cat]));
             chip.appendChild(Sp({},["✅ "+(lr.amount||4)+"회분 결제"]));
             chip.appendChild(Sp({style:{fontWeight:"700",color:remain>0?"#c0501f":"#2a8a50"}},[remain>0?"· 잔여 "+remain+"회차 미납":"· 완납"]));
@@ -1944,7 +1953,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
       left.appendChild(fLbl("분류"));
       const cg=D({style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"5px",marginBottom:"12px"}});
       store.cats.forEach(c=>{const cc=store.cc[c.key],sel=ms.cat===c.key;
-        cg.appendChild(Bt({style:{padding:"6px 8px",borderRadius:"8px",border:`1.5px solid ${sel?cc.t:BORDER}`,background:sel?cc.bg:"#faf8f4",color:sel?cc.t:TS,fontWeight:sel?"800":"400",fontSize:"12px",cursor:"pointer"},
+        cg.appendChild(Bt({style:{padding:"6px 8px",borderRadius:"8px",border:`1.5px solid ${sel?cc.t:BORDER}`,background:sel?cc.bg:"#f8f9fd",color:sel?cc.t:TS,fontWeight:sel?"800":"400",fontSize:"12px",cursor:"pointer"},
           onClick:()=>{ms.cat=c.key;if(!ms.free){const ov2=getMetaFeeOverride(store,ms.name,c.key);ms.fv=String(ov2!==undefined?ov2:getBaseFee(store,c.key,ms.grade));}build();}},[c.label]));
       });
       left.appendChild(cg);
@@ -1954,8 +1963,8 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
       if(src==="main"){
         if(AUTO_BASE_CATS.includes(ms.cat)){
           left.appendChild(fLbl("결제 방식"));
-          const autoBox=D({style:{display:"flex",alignItems:"center",gap:"8px",marginBottom:"5px",background:"#f0ece0",border:`1px solid ${BORDER}`,borderRadius:"9px",padding:"9px 12px"}});
-          autoBox.appendChild(Sp({style:{fontSize:"11px",color:TS,background:"#ece6d5",borderRadius:"5px",padding:"2px 7px",fontWeight:"700"}},["선불 자동결제"]));
+          const autoBox=D({style:{display:"flex",alignItems:"center",gap:"8px",marginBottom:"5px",background:"#e6ebf7",border:`1px solid ${BORDER}`,borderRadius:"9px",padding:"9px 12px"}});
+          autoBox.appendChild(Sp({style:{fontSize:"11px",color:TS,background:"#d9e1f5",borderRadius:"5px",padding:"2px 7px",fontWeight:"700"}},["선불 자동결제"]));
           autoBox.appendChild(Sp({style:{fontWeight:"800",color:GOLD,fontSize:"13px"}},["매월 20일 · 다음 결제일 "+getNextAutoPaymentDate()]));
           left.appendChild(autoBox);
           left.appendChild(D({style:{fontSize:"10px",color:"#ccc",marginBottom:"8px"}},["이 분류(초등/중등 플라톤)는 선불제로 매달 20일에 자동 결제되어, 출석 기반 미납 추적을 하지 않습니다"]));
@@ -1965,8 +1974,8 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
             const pcThreshold=getPaymentThreshold(ms.name,ms.cat);
             const pcOk=pcTotal>=pcThreshold;
             const pcBox=D({style:{display:"flex",alignItems:"center",gap:"8px",marginBottom:"12px",background:pcOk?"#edfaf3":"#fff8e8",border:`1px solid ${pcOk?"#a0d8b8":"#e8d488"}`,borderRadius:"9px",padding:"9px 12px"}});
-            pcBox.appendChild(Sp({style:{fontSize:"11px",color:pcOk?"#2a8a50":"#a3791f",fontWeight:"700"}},["이번 결제주기 출석 확인"]));
-            pcBox.appendChild(Sp({style:{fontWeight:"900",color:pcOk?"#2a8a50":"#a3791f",fontSize:"14px"}},[pcTotal+"/"+pcThreshold+"회"]));
+            pcBox.appendChild(Sp({style:{fontSize:"11px",color:pcOk?"#2a8a50":"#1a2f7a",fontWeight:"700"}},["이번 결제주기 출석 확인"]));
+            pcBox.appendChild(Sp({style:{fontWeight:"900",color:pcOk?"#2a8a50":"#1a2f7a",fontSize:"14px"}},[pcTotal+"/"+pcThreshold+"회"]));
             if(pcOk)pcBox.appendChild(Sp({style:{fontSize:"11px",color:"#2a8a50",background:"#dcf2e8",borderRadius:"5px",padding:"2px 8px",fontWeight:"800"}},["✓ 완료"]));
             left.appendChild(pcBox);
           }
@@ -1976,7 +1985,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
           const pi=Inp({type:"date",className:"field-input",value:ms.payBaseDate,style:{flex:"1"}});
           pi.addEventListener("input",e=>{ms.payBaseDate=e.target.value;build();});
           pr.appendChild(pi);
-          pr.appendChild(Bt({style:{fontSize:"11px",color:GOLD,background:"#f5edd8",border:`1px solid ${BORDER}`,borderRadius:"7px",padding:"7px 10px",cursor:"pointer",whiteSpace:"nowrap"},
+          pr.appendChild(Bt({style:{fontSize:"11px",color:GOLD,background:"#e4e9f7",border:`1px solid ${BORDER}`,borderRadius:"7px",padding:"7px 10px",cursor:"pointer",whiteSpace:"nowrap"},
             onClick:()=>{ms.payBaseDate=toISODate(new Date());build();}},["오늘부터"]));
           if(ms.payBaseDate)pr.appendChild(Bt({style:{fontSize:"11px",color:TS,background:"none",border:"none",cursor:"pointer",textDecoration:"underline"},
             onClick:()=>{ms.payBaseDate="";build();}},["해제"]));
@@ -1987,7 +1996,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
       left.appendChild(fLbl("유/무료"));
       const fr=D({style:{display:"flex",gap:"7px",marginBottom:"12px"}});
       [false,true].forEach(v=>{const sel=ms.free===v;
-        fr.appendChild(Bt({style:{flex:"1",padding:"7px 0",borderRadius:"9px",border:`1.5px solid ${sel?(v?"#e05a5a":GOLD):BORDER}`,background:sel?(v?"#fff0f0":"#f5edd8"):"#f5f3ee",color:sel?(v?"#e05a5a":GOLD):TS,fontWeight:sel?"800":"400",fontSize:"12px"},
+        fr.appendChild(Bt({style:{flex:"1",padding:"7px 0",borderRadius:"9px",border:`1.5px solid ${sel?(v?"#e05a5a":GOLD):BORDER}`,background:sel?(v?"#fff0f0":"#e4e9f7"):"#f3f5fb",color:sel?(v?"#e05a5a":GOLD):TS,fontWeight:sel?"800":"400",fontSize:"12px"},
           onClick:()=>{ms.free=v;build();}},[v?"무료":"유료"]));
       });
       left.appendChild(fr);
@@ -2035,7 +2044,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
         const dk=curYM+"-"+String(d).padStart(2,"0");
         const v=attRec2[dk];
         if(v==="O")O2++;else if(v==="X")X2++;else if(v==="D")D2++;
-        const cell=D({style:{textAlign:"center",borderRadius:"7px",padding:"6px 2px",cursor:"pointer",background:v==="O"?"#dcf2e8":v==="X"?"#fce4e4":v==="D"?"#fef3de":"#fff",border:`1px solid ${v==="O"?"#90d4ac":v==="X"?"#f0a8a8":v==="D"?"#e8cc88":"#e5e0d3"}`}});
+        const cell=D({style:{textAlign:"center",borderRadius:"7px",padding:"6px 2px",cursor:"pointer",background:v==="O"?"#dcf2e8":v==="X"?"#fce4e4":v==="D"?"#fef3de":"#fff",border:`1px solid ${v==="O"?"#90d4ac":v==="X"?"#f0a8a8":v==="D"?"#e8cc88":"#dde3f2"}`}});
         cell.appendChild(D({style:{fontSize:"11px",fontWeight:"700",color:"#999",marginBottom:"2px"}},[String(d)]));
         cell.appendChild(D({style:{fontSize:"15px",fontWeight:"900",color:v==="O"?"#3a9a5c":v==="X"?"#d04040":v==="D"?"#e08020":"#ddd"}},[v||"·"]));
         cell.addEventListener("click",()=>{
@@ -2053,7 +2062,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
         miniCal.appendChild(cell);
       }
       const statRow=D({style:{display:"flex",gap:"6px",marginBottom:"10px"}});
-      const statItem=(lbl,val)=>D({style:{flex:"1",textAlign:"center",background:"#f5f3ee",borderRadius:"8px",padding:"6px 2px"}},[D({style:{fontSize:"13px",fontWeight:"900",color:GOLD}},[val]),D({style:{fontSize:"9px",color:"#aaa",marginTop:"2px"}},[lbl])]);
+      const statItem=(lbl,val)=>D({style:{flex:"1",textAlign:"center",background:"#f3f5fb",borderRadius:"8px",padding:"6px 2px"}},[D({style:{fontSize:"13px",fontWeight:"900",color:GOLD}},[val]),D({style:{fontSize:"9px",color:"#aaa",marginTop:"2px"}},[lbl])]);
       statRow.appendChild(statItem("주 수업",(st?.wc||0)+"회"));
       statRow.appendChild(statItem("월 교습비",st?.free?"무료":(st?.monthly||0).toLocaleString()+"원"));
       statRow.appendChild(statItem(ymLabel(curYM)+" 출결",O2+"출/"+X2+"결/"+D2+"보"));
@@ -2070,7 +2079,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
         const list=D({style:{overflowY:"auto",maxHeight:"160px",display:"flex",flexDirection:"column",gap:"8px"}});
         memos.slice(0,8).forEach(m=>{
           const isEdit=ms.infoEditTs===m.ts;
-          const item=D({style:{background:isEdit?"#fafaf7":"#f5f3ee",borderRadius:"8px",padding:"9px 12px",border:`1px solid ${isEdit?GOLD:"#e5e0d3"}`}});
+          const item=D({style:{background:isEdit?"#fafbfe":"#f3f5fb",borderRadius:"8px",padding:"9px 12px",border:`1px solid ${isEdit?GOLD:"#dde3f2"}`}});
           if(isEdit){
             const er=D({style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"6px",marginBottom:"6px"}});
             const edDate=Inp({type:"date",className:"field-input",value:m.date,style:{fontSize:"11px",padding:"5px 8px"}});
@@ -2116,7 +2125,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
     // ── 수업메모 탭 ──
     } else if(ms.activeTab==="memo"){
       modal.appendChild(mkTitle("📝",ms.name+" 수업메모"));
-      const addBox=D({style:{background:"#f5f3ee",border:`1px solid ${BORDER}`,borderRadius:"12px",padding:"14px",marginBottom:"16px"}});
+      const addBox=D({style:{background:"#f3f5fb",border:`1px solid ${BORDER}`,borderRadius:"12px",padding:"14px",marginBottom:"16px"}});
       addBox.appendChild(D({style:{fontWeight:"700",fontSize:"12px",color:GOLD,marginBottom:"10px"}},["+ 새 메모 추가"]));
       const dr=D({style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px",marginBottom:"8px"}});
       const dInp=Inp({type:"date",className:"field-input",value:toISODate(new Date())});
@@ -2138,7 +2147,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
         const lw=D({style:{display:"flex",flexDirection:"column",gap:"10px",maxHeight:"320px",overflowY:"auto"}});
         memos.forEach(m=>{
           const isEdit=ms.memoEditTs===m.ts;
-          const card=D({style:{background:isEdit?"#fafaf7":"#f5f3ee",borderRadius:"10px",padding:"12px 14px",border:`1px solid ${isEdit?GOLD:"#e5e0d3"}`,position:"relative"}});
+          const card=D({style:{background:isEdit?"#fafbfe":"#f3f5fb",borderRadius:"10px",padding:"12px 14px",border:`1px solid ${isEdit?GOLD:"#dde3f2"}`,position:"relative"}});
           if(isEdit){
             const er=D({style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px",marginBottom:"8px"}});
             const edDate=Inp({type:"date",className:"field-input",value:m.date});
@@ -2183,10 +2192,10 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
     } else if(ms.activeTab==="att"){
       modal.appendChild(mkTitle("📅",ms.name+" 출결"));
       const mnav=D({className:"month-nav",style:{marginBottom:"14px"}});
-      mnav.appendChild(Bt({style:{width:"28px",height:"28px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"14px"},
+      mnav.appendChild(Bt({style:{width:"28px",height:"28px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"14px"},
         onClick:()=>{ms.attM=ymAdd(ms.attM,-1);build();}},["◀"]));
       mnav.appendChild(Sp({className:"month-lbl"},[ymLabel(ms.attM)]));
-      mnav.appendChild(Bt({style:{width:"28px",height:"28px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"14px"},
+      mnav.appendChild(Bt({style:{width:"28px",height:"28px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"14px"},
         onClick:()=>{ms.attM=ymAdd(ms.attM,1);build();}},["▶"]));
       modal.appendChild(mnav);
 
@@ -2198,17 +2207,17 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
       // 주 단위 달력
       const calWrap=D({style:{marginBottom:"12px"}});
       const hdrRow=D({style:{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:"3px",marginBottom:"4px"}});
-      dayNames.forEach((dn,i)=>hdrRow.appendChild(D({style:{textAlign:"center",fontSize:"10px",fontWeight:"800",color:i===0?"#d04040":i===6?"#3a6ea8":"#aaa",padding:"3px 0",background:"#f0ece0",borderRadius:"4px"}},[dn])));
+      dayNames.forEach((dn,i)=>hdrRow.appendChild(D({style:{textAlign:"center",fontSize:"10px",fontWeight:"800",color:i===0?"#d04040":i===6?"#3a6ea8":"#aaa",padding:"3px 0",background:"#e6ebf7",borderRadius:"4px"}},[dn])));
       calWrap.appendChild(hdrRow);
 
       const firstDay=new Date(y,m-1,1).getDay();
-      let weekRow=D({style:{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:"3px",marginBottom:"3px",background:"#f5f3ee",borderRadius:"10px",padding:"6px"}});
+      let weekRow=D({style:{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:"3px",marginBottom:"3px",background:"#f3f5fb",borderRadius:"10px",padding:"6px"}});
       for(let i=0;i<firstDay;i++)weekRow.appendChild(D({}));
       let col=firstDay;
       for(let d=1;d<=days;d++){
         const dk=ms.attM+"-"+String(d).padStart(2,"0");
         const v=rec[dk];const wd=new Date(y,m-1,d).getDay();
-        const cell=D({style:{textAlign:"center",borderRadius:"7px",padding:"5px 2px",background:v==="O"?"#dcf2e8":v==="X"?"#fce4e4":v==="D"?"#fef3de":"#fff",border:`1px solid ${v==="O"?"#90d4ac":v==="X"?"#f0a8a8":v==="D"?"#e8cc88":"#e5e0d3"}`,cursor:"pointer"}});
+        const cell=D({style:{textAlign:"center",borderRadius:"7px",padding:"5px 2px",background:v==="O"?"#dcf2e8":v==="X"?"#fce4e4":v==="D"?"#fef3de":"#fff",border:`1px solid ${v==="O"?"#90d4ac":v==="X"?"#f0a8a8":v==="D"?"#e8cc88":"#dde3f2"}`,cursor:"pointer"}});
         cell.appendChild(D({style:{fontSize:"10px",color:wd===0?"#d04040":wd===6?"#3a6ea8":"#777",fontWeight:"700",marginBottom:"2px"}},[String(d)]));
         cell.appendChild(D({style:{fontSize:"13px",fontWeight:"900",color:v==="O"?"#3a9a5c":v==="X"?"#d04040":v==="D"?"#e08020":"#ddd"}},[v||"·"]));
         cell.addEventListener("click",()=>{
@@ -2227,7 +2236,7 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
         if(col%7===0||d===days){
           if(d===days){const rem=7-(col%7===0?7:col%7);for(let i=0;i<rem;i++)weekRow.appendChild(D({}));}
           calWrap.appendChild(weekRow);
-          if(d<days)weekRow=D({style:{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:"3px",marginBottom:"3px",background:"#f5f3ee",borderRadius:"10px",padding:"6px"}});
+          if(d<days)weekRow=D({style:{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:"3px",marginBottom:"3px",background:"#f3f5fb",borderRadius:"10px",padding:"6px"}});
         }
       }
       modal.appendChild(calWrap);
@@ -2241,9 +2250,9 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
 
       let O=0,X=0,Dv=0;
       for(let d=1;d<=days;d++){const dk=ms.attM+"-"+String(d).padStart(2,"0");const v=rec[dk];if(v==="O")O++;else if(v==="X")X++;else if(v==="D")Dv++;}
-      const sr=D({style:{display:"flex",gap:"10px",padding:"10px 0",borderTop:"1px solid #e5e0d3"}});
+      const sr=D({style:{display:"flex",gap:"10px",padding:"10px 0",borderTop:"1px solid #dde3f2"}});
       [{l:"출석",v:O,c:"#3a9a5c"},{l:"결석",v:X,c:"#d04040"},{l:"보강",v:Dv,c:"#e08020"},{l:"합계",v:O+X+Dv,c:GOLD}].forEach(item=>{
-        sr.appendChild(D({style:{flex:"1",textAlign:"center",background:"#f5f3ee",borderRadius:"8px",padding:"8px 0"}},[
+        sr.appendChild(D({style:{flex:"1",textAlign:"center",background:"#f3f5fb",borderRadius:"8px",padding:"8px 0"}},[
           D({style:{fontSize:"18px",fontWeight:"900",color:item.c}},[String(item.v)]),
           D({style:{fontSize:"10px",color:"#aaa",marginTop:"2px"}},[item.l])
         ]));
@@ -2314,7 +2323,7 @@ function openLevelModal(level){
           const chip=D({className:"st-chip",style:{background:s.isDue?"#fff3d6":cc.li,border:`1.5px solid ${s.isDue?"#e8b448":cc.bd}`},onClick:()=>{ov.remove();openStudentModal(s.name,s.cat,s.grade);}});
           chip.appendChild(Sp({style:{color:s.isDue?"#8a6419":TM,fontWeight:"700"}},[s.name]));
           if(isPrepaid&&!s.free){
-            chip.appendChild(Sp({style:{fontSize:"10px",marginLeft:"4px",fontWeight:"800",color:prepaidOk?"#2a8a50":"#a3791f",background:prepaidOk?"#dcf2e8":"#fff3d6",borderRadius:"4px",padding:"1px 5px"}},[s.prepaidTotal+"/"+s.prepaidThreshold+"회"+(prepaidOk?" ✓":"")]));
+            chip.appendChild(Sp({style:{fontSize:"10px",marginLeft:"4px",fontWeight:"800",color:prepaidOk?"#2a8a50":"#1a2f7a",background:prepaidOk?"#dcf2e8":"#fff3d6",borderRadius:"4px",padding:"1px 5px"}},[s.prepaidTotal+"/"+s.prepaidThreshold+"회"+(prepaidOk?" ✓":"")]));
           } else if(s.isDue){
             chip.appendChild(Sp({style:{fontSize:"10px",color:"#8a6419",marginLeft:"4px",fontWeight:"800",background:"#ffe9b8",borderRadius:"4px",padding:"1px 5px"}},[s.dueTotal+"회차 미납"]));
           } else {
@@ -2343,7 +2352,7 @@ function openSpecialLevelModal(){
   modal.appendChild(mkTitle("🏖","특강 학생 현황 ("+enrollCount+"명)"));
   if(enrollCount!==uniqueCount)modal.appendChild(D({style:{fontSize:"11px",color:TS,marginTop:"-10px",marginBottom:"10px"}},["※ 과목이 다르면 같은 학생도 각각 집계됩니다 (실인원 "+uniqueCount+"명)"]));
   if(!stList.length){
-    modal.appendChild(D({style:{color:"#ccc",padding:"20px 0",textAlign:"center"}},["등록된 특강 학생이 없습니다. 시간표 탭에서 '🏖 특강 시간표'로 전환해 추가해보세요."]));
+    modal.appendChild(D({style:{color:"#ccc",padding:"20px 0",textAlign:"center"}},["등록된 특강 학생이 없습니다. 시간표 탭 아래쪽 '🏖 특강 시간표'에서 추가해보세요."]));
   } else {
     const gradeMap={};
     stList.forEach(s=>{const g=s.grade||"학년미상";if(!gradeMap[g])gradeMap[g]=[];gradeMap[g].push(s);});
@@ -2397,6 +2406,30 @@ function openSpecialLevelModal(){
 }
 
 // ── 데이터 내보내기 모달 ─────────────────────────────────
+// ── 특강 시간표 1회 초기화 (2027 버전 첫 실행 시) ──────────────────
+// 특강 시간표(S.sch2) · 특강 출결(S.att2) · 특강 학생정보(S.meta2)를 비운다.
+// 특강 교습비 기준(S.bf2)과 정규 시간표/출결은 건드리지 않는다.
+// 초기화 직전 전체 데이터는 "특강 초기화 직전" 백업으로 따로 보관되어 [백업·복원]에서 되돌릴 수 있다.
+async function runSpecialReset2027(){
+  if(S.spReset2027||spResetRunning)return;
+  if(db&&!firstSnapshotReceived)return; // 서버 데이터를 먼저 받은 뒤에만 판단
+  spResetRunning=true;
+  try{
+    const cur=packData();
+    if(bkLooksValid(cur)){
+      const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+      const note="특강 초기화 직전";
+      bkLocalWrite("prerestore_"+stamp,JSON.stringify({...cur,_note:note}));
+      if(db){try{await db.collection(FB_COL).doc("prerestore_"+stamp).set({...cur,_note:note,_ts:Date.now()});}catch(e){console.warn("초기화 전 백업 저장 실패",e);}}
+    }
+    S.sch2=[];S.att2={};S.meta2={};
+    S.spReset2027=true;
+    S.saveStatus="🧹 특강 시간표 초기화됨 "+new Date().toLocaleTimeString();
+    render();
+    setTimeout(scheduleAutoSave,60);
+  }finally{spResetRunning=false;}
+}
+let spResetRunning=false;
 // ── 자동 백업 / 복원 ───────────────────────────────────────
 // 하루 1회, "그날 처음 접속한 시점"의 데이터를 날짜별로 보관한다(최근 30일).
 // 그날 첫 접속 시점 = 전날까지의 데이터이므로, 당일 사고가 나도 직전 상태로 복원할 수 있다.
@@ -2504,7 +2537,7 @@ function openBackupModal(){
   modal.appendChild(mkTitle("🛟","백업 · 복원"));
   const kb=Math.round(new Blob([JSON.stringify(packData())]).size/1024);
   const warn=kb>=800;
-  modal.appendChild(D({style:{fontSize:"12px",lineHeight:"1.6",marginBottom:"10px",padding:"8px 10px",borderRadius:"8px",background:warn?"#fde8e8":"#f5f3ee",color:warn?"#b02020":TS}},[
+  modal.appendChild(D({style:{fontSize:"12px",lineHeight:"1.6",marginBottom:"10px",padding:"8px 10px",borderRadius:"8px",background:warn?"#fde8e8":"#f3f5fb",color:warn?"#b02020":TS}},[
     "현재 데이터 크기 약 "+kb+"KB / 저장소 한 문서 한도 1,024KB"+(warn?" — 한도에 근접했습니다. 오래된 출결·메모 정리가 필요합니다.":"")+
     " · 매일 처음 접속할 때 자동으로 백업되며 최근 "+BK_KEEP+"일치를 보관합니다."]));
   // 지금 파일로 저장 / 파일에서 불러오기
@@ -2552,9 +2585,9 @@ function openBackupModal(){
     if(!list.length){box.appendChild(D({style:{color:"#bbb",fontSize:"12px"}},["아직 저장된 백업이 없습니다. 내일 처음 접속할 때부터 쌓입니다. (오늘 접속 시 이미 한 번 저장되었다면 새로고침 후 다시 열어 보세요)"]));return;}
     list.forEach(b=>{
       const sum=bkSummary(b.data);
-      const row=D({style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"8px",padding:"8px 4px",borderBottom:"1px solid #efe9da"}});
+      const row=D({style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"8px",padding:"8px 4px",borderBottom:"1px solid #e3e8f5"}});
       const info=D({});
-      info.appendChild(D({style:{fontWeight:"800",fontSize:"13px",color:TM}},[bkLabel(b.date)+(b.src==="cloud"?"  ☁️":"  💻 이 기기")]));
+      info.appendChild(D({style:{fontWeight:"800",fontSize:"13px",color:TM}},[(b.data&&b.data._note?bkLabel(b.date).replace("복원 직전",b.data._note):bkLabel(b.date))+(b.src==="cloud"?"  ☁️":"  💻 이 기기")]));
       info.appendChild(D({style:{fontSize:"11px",color:TS,marginTop:"2px"}},[fmtSum(sum)]));
       row.appendChild(info);
       row.appendChild(Bt({className:"btn btn-ghost",onClick:()=>askRestore(b.data,bkLabel(b.date)+(b.date.startsWith("prerestore_")?"":" 백업"),sum)},["♻️ 복원"]));
@@ -2726,16 +2759,16 @@ function buildMainFeeTable(){
     const pct=grand>0?Math.round(cat.total/grand*100):0;
     grades.forEach((gr,gi)=>{
       const lst=gm[gr];const sub=lst.reduce((a,s)=>a+s.monthly,0);
-      const tr=h("tr",{style:{background:ci%2===0?"#fff":"#f5f3ee"}});
+      const tr=h("tr",{style:{background:ci%2===0?"#fff":"#f3f5fb"}});
       if(gi===0)tr.appendChild(h("td",{rowspan:String(grades.length),style:{verticalAlign:"top",paddingTop:"12px",whiteSpace:"nowrap"}},[
         Sp({style:{color:cc.t,fontWeight:"800",fontSize:"12px",whiteSpace:"nowrap"}},[cat.label])
       ]));
       tr.appendChild(h("td",{style:{whiteSpace:"nowrap"}},[Sp({style:{color:cc.t,fontWeight:"700",fontSize:"12px"}},[gr]),Sp({style:{color:TS,fontSize:"11px",marginLeft:"2px"}},["("+lst.length+"명)"])]));
       const chips=D({style:{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gap:"5px"}});
       lst.forEach(s=>{
-        const chip=D({className:"st-chip",style:{background:s.pending?"#f5f3ee":cc.li,border:`1.5px ${s.pending?"dashed":"solid"} ${s.pending?"#c9bd9f":cc.bd}`,justifyContent:"flex-start",opacity:s.pending?0.75:1},onClick:()=>openStudentModal(s.name,s.cat,s.grade)});
+        const chip=D({className:"st-chip",style:{background:s.pending?"#f3f5fb":cc.li,border:`1.5px ${s.pending?"dashed":"solid"} ${s.pending?"#c9bd9f":cc.bd}`,justifyContent:"flex-start",opacity:s.pending?0.75:1},onClick:()=>openStudentModal(s.name,s.cat,s.grade)});
         chip.appendChild(Sp({style:{color:TM,fontWeight:"700"}},[s.name]));
-        chip.appendChild(Sp({style:{fontSize:"10px",color:s.pending?"#a3791f":TS,marginLeft:"2px",fontWeight:s.pending?"800":"400"}},[s.free?"무료":(s.pending?"예정":s.monthly.toLocaleString()+"원")]));
+        chip.appendChild(Sp({style:{fontSize:"10px",color:s.pending?"#1a2f7a":TS,marginLeft:"2px",fontWeight:s.pending?"800":"400"}},[s.free?"무료":(s.pending?"예정":s.monthly.toLocaleString()+"원")]));
         chips.appendChild(chip);
       });
       tr.appendChild(h("td",{},[chips]));
@@ -2757,7 +2790,7 @@ function buildMainFeeTable(){
 function buildSpecialFeeTable(){
   const list=calcSpecialEnrollments();
   const grand=list.reduce((a,s)=>a+s.monthly,0);
-  if(!list.length)return D({style:{color:"#ccc",padding:"20px",textAlign:"center",fontSize:"12px"}},["등록된 특강 학생이 없습니다. 시간표 탭에서 '🏖 특강 시간표'로 전환해 추가해보세요."]);
+  if(!list.length)return D({style:{color:"#ccc",padding:"20px",textAlign:"center",fontSize:"12px"}},["등록된 특강 학생이 없습니다. 시간표 탭 아래쪽 '🏖 특강 시간표'에서 추가해보세요."]);
   const tbl=h("table",{className:"stat"});
   tbl.appendChild(h("thead",{},[h("tr",{},[
     h("th",{style:{width:"140px",textAlign:"left"}},["분류"]),
@@ -2809,7 +2842,7 @@ function buildCategorySummaryTable(){
   const tb=h("tbody",{});
   rows.forEach((r,i)=>{
     const cc=CC[r.key];
-    const tr=h("tr",{style:{background:i%2===0?"#fff":"#f5f3ee"}});
+    const tr=h("tr",{style:{background:i%2===0?"#fff":"#f3f5fb"}});
     tr.appendChild(h("td",{style:{fontWeight:"700",color:cc.t,fontSize:"12px"}},[r.label]));
     tr.appendChild(h("td",{style:{textAlign:"right",fontWeight:"800",fontSize:"13px"}},[r.cnt+"명"+(r.freeCnt?" (무료 "+r.freeCnt+")":"")]));
     tr.appendChild(h("td",{style:{textAlign:"right",color:GOLD,fontWeight:"800",fontSize:"13px"}},[r.total.toLocaleString()+"원"]));
@@ -2840,7 +2873,7 @@ function buildCategorySummaryTableClickable(){
   rows.forEach((r,i)=>{
     const cc=CC[r.key];
     const open=S.statOpenCat===r.key;
-    const row=D({style:{display:"grid",gridTemplateColumns:COLS,alignItems:"center",gap:"6px",padding:"12px 16px",borderBottom:`1px solid ${BORDER}`,cursor:"pointer",background:open?"#faf6ec":(i%2===0?"#fff":"#f5f3ee")},onClick:()=>{S.statOpenCat=open?null:r.key;render();}});
+    const row=D({style:{display:"grid",gridTemplateColumns:COLS,alignItems:"center",gap:"6px",padding:"12px 16px",borderBottom:`1px solid ${BORDER}`,cursor:"pointer",background:open?"#f6f8fd":(i%2===0?"#fff":"#f3f5fb")},onClick:()=>{S.statOpenCat=open?null:r.key;render();}});
     row.appendChild(Sp({style:{fontWeight:"800",color:cc.t,fontSize:"17px"}},[r.label]));
     const cntWrap=D({style:{textAlign:"right"}});
     cntWrap.appendChild(Sp({style:{fontWeight:"900",fontSize:"23px",color:TM}},[String(r.cnt)]));
@@ -2850,7 +2883,7 @@ function buildCategorySummaryTableClickable(){
     row.appendChild(Sp({style:{fontSize:"13px",color:"#ccc",textAlign:"right"}},[open?"▲":"▼"]));
     wrapEl.appendChild(row);
     if(open){
-      const detail=D({style:{padding:"12px 16px 16px",background:"#faf6ec",borderBottom:`1px solid ${BORDER}`}});
+      const detail=D({style:{padding:"12px 16px 16px",background:"#f6f8fd",borderBottom:`1px solid ${BORDER}`}});
       if(r.freeCnt)detail.appendChild(D({style:{fontSize:"14px",color:TS,marginBottom:"10px"}},["※ 무료 수강생 "+r.freeCnt+"명 포함"]));
       const gm={};r.students.forEach(s=>{if(!gm[s.grade])gm[s.grade]=[];gm[s.grade].push(s);});
       const grades=Object.keys(gm).sort();
@@ -2872,7 +2905,7 @@ function buildCategorySummaryTableClickable(){
       wrapEl.appendChild(detail);
     }
   });
-  const footer=D({style:{display:"grid",gridTemplateColumns:COLS,alignItems:"center",gap:"6px",padding:"12px 16px",background:"#f0ece0",fontWeight:"900"}});
+  const footer=D({style:{display:"grid",gridTemplateColumns:COLS,alignItems:"center",gap:"6px",padding:"12px 16px",background:"#e6ebf7",fontWeight:"900"}});
   footer.appendChild(Sp({style:{color:TS,fontSize:"15px"}},["합계"]));
   footer.appendChild(Sp({style:{fontSize:"23px",color:TM,textAlign:"right"}},[grandCnt+"명"]));
   footer.appendChild(Sp({style:{color:GOLD,fontSize:"18px",textAlign:"right"}},[grand.toLocaleString()+"원"]));
@@ -2907,14 +2940,7 @@ function buildScheduleCardHead(src){
   const ttCard=D({className:"card"});
   const ttHead=D({className:"card-head"});
   const headLeft=D({style:{display:"flex",alignItems:"center",gap:"12px",flexWrap:"wrap"}});
-  headLeft.appendChild(Sp({className:"card-title"},[isSpecial?"🏖 특강 시간표":"📅 주간 시간표"]));
-  const viewSwitch=D({className:"no-print",style:{display:"flex",gap:"4px",background:"#f5f3ee",border:`1px solid ${BORDER}`,borderRadius:"9px",padding:"3px"}});
-  [{v:"main",l:"정규 시간표"},{v:"special",l:"🏖 특강 시간표"}].forEach(o=>{
-    const sel=S.view===o.v;
-    viewSwitch.appendChild(Bt({style:{padding:"5px 12px",borderRadius:"7px",fontSize:"11px",fontWeight:sel?"800":"500",border:"none",background:sel?GOLD:"transparent",color:sel?"#fff":TS,cursor:"pointer"},
-      onClick:()=>{S.view=o.v;render();}},[o.l]));
-  });
-  headLeft.appendChild(viewSwitch);
+  headLeft.appendChild(Sp({className:"card-title"},[isSpecial?"🏖 특강 시간표":"📅 정규 시간표"]));
   ttHead.appendChild(headLeft);
   const legWrap=D({style:{display:"flex",gap:"5px",flexWrap:"wrap",alignItems:"center"}});
   store.cats.forEach(c=>{const cc=store.cc[c.key];legWrap.appendChild(Sp({className:"leg-badge",style:{background:cc.bg,color:cc.t,border:`1px solid ${cc.bd}`}},[c.label]));});
@@ -2931,9 +2957,9 @@ function buildScheduleCardGrid(src){
   const ttWrap=D({className:"tt-wrap"});
   const table=h("table",{className:"tt"});
   const thead=h("thead",{});const tr0=h("tr",{});
-  tr0.appendChild(h("th",{rowspan:"2",style:{background:"#1b2540",width:"18px"}}));
-  tr0.appendChild(h("th",{rowspan:"2",style:{background:"#1b2540",color:"#cfd6ea",width:"48px",fontSize:"11px",textAlign:"center"}},["시간"]));
-  DAYS.forEach(d=>tr0.appendChild(h("th",{style:{background:"#1b2540",letterSpacing:"2px",color:"#cfd6ea"}},[d])));
+  tr0.appendChild(h("th",{rowspan:"2",style:{background:"#1b2456",width:"18px"}}));
+  tr0.appendChild(h("th",{rowspan:"2",style:{background:"#1b2456",color:"#e3e9ff",width:"48px",fontSize:"11px",textAlign:"center"}},["시간"]));
+  DAYS.forEach(d=>tr0.appendChild(h("th",{style:{background:"#1b2456",letterSpacing:"2px",color:"#e3e9ff"}},[d])));
   thead.appendChild(tr0);table.appendChild(thead);
 
   const tbody=h("tbody",{});
@@ -2949,7 +2975,7 @@ function buildScheduleCardGrid(src){
         const slot=cmap[k];const has=!!slot;
         const cc=has?store.cc[slot.cat]:null;const spanV=has?(slot.span||2):1;
         if(has){
-          const td=h("td",{rowspan:String(spanV),draggable:"true",className:"slot-cell",style:{background:cc.bg,border:`1px solid ${cc.bd}`}});
+          const td=h("td",{rowspan:String(spanV),draggable:"true",className:"slot-cell",style:{background:cc.bg,border:`1px solid ${cc.bd}`,borderLeft:`4px solid ${cc.bd}`}});
           td.addEventListener("dragstart",e=>{dragId=slot.id;e.dataTransfer.effectAllowed="move";td.style.opacity="0.3";});
           td.addEventListener("dragend",()=>{dragId=null;td.style.opacity="1";});
           td.addEventListener("click",e=>{if(e.target.classList.contains("slot-name"))return;openCellModal(tk,d,src);});
@@ -3115,7 +3141,7 @@ function renderPaymentDueCard(){
       let dueStyle,label;
       if(r.prepaid){
         const ok=r.total>=r.threshold;
-        dueStyle=ok?{bg:"#edfaf3",bd:"#a0d8b8",tx:"#2a8a50"}:{bg:"#fff8e8",bd:"#e8d488",tx:"#a3791f"};
+        dueStyle=ok?{bg:"#edfaf3",bd:"#a0d8b8",tx:"#2a8a50"}:{bg:"#fff8e8",bd:"#e8d488",tx:"#1a2f7a"};
         label=r.total+"/"+r.threshold+"회"+(ok?" ✓완료":"");
       } else {
         dueStyle=r.isDue?{bg:"#fff3d6",bd:"#e8b448",tx:"#8a6419"}:{bg:"#edfaf3",bd:"#a0d8b8",tx:"#2a8a50"};
@@ -3192,17 +3218,17 @@ function renderKidTodayCard(kidKey,showAvatar=true){
   const dayIdx=new Date(viewDate+"T00:00:00").getDay();
   const dayName=DAYS[dayIdx===0?6:dayIdx-1];
   const isToday=viewDate===toISODate(new Date());
-  const card=D({className:"card"});
+  const card=accentCard(kidKey==="아란"?"#2e9d6a":"#1f9a96");
   if(showAvatar){
     const avatarImg=h("img",{src:KID_AVATARS[kidKey],style:{width:"100%",height:"auto",display:"block",objectFit:"contain"}});
     card.appendChild(avatarImg);
   }
   const head=D({className:"card-head"});
-  head.appendChild(Sp({className:"card-title"},[(isToday?"📌 "+kidKey+"이 오늘수업 ("+dayName+")":"📌 "+kidKey+"이 "+dayName+"요일 일정")+" · "+viewDate.slice(5).replace("-","월 ")+"일"]));
+  head.appendChild(Sp({className:"card-title"},[(isToday?kidKey+"이 오늘수업 ("+dayName+")":kidKey+"이 "+dayName+"요일 일정")+" · "+viewDate.slice(5).replace("-","월 ")+"일"]));
   const nav=D({className:"month-nav"});
-  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"12px"},onClick:()=>{S.kidViewDate=addDaysToKey(S.kidViewDate||toISODate(new Date()),-1);render();}},["◀"]));
-  nav.appendChild(Bt({style:{padding:"4px 10px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:isToday?GOLD:"#f5f3ee",color:isToday?"#fff":TS,fontWeight:"700",fontSize:"11px"},onClick:()=>{S.kidViewDate=toISODate(new Date());S.kidCalMonth=toYM(new Date());render();}},["오늘"]));
-  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"12px"},onClick:()=>{S.kidViewDate=addDaysToKey(S.kidViewDate||toISODate(new Date()),1);render();}},["▶"]));
+  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"12px"},onClick:()=>{S.kidViewDate=addDaysToKey(S.kidViewDate||toISODate(new Date()),-1);render();}},["◀"]));
+  nav.appendChild(Bt({style:{padding:"4px 10px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:isToday?GOLD:"#f3f5fb",color:isToday?"#fff":TS,fontWeight:"700",fontSize:"11px"},onClick:()=>{S.kidViewDate=toISODate(new Date());S.kidCalMonth=toYM(new Date());render();}},["오늘"]));
+  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"12px"},onClick:()=>{S.kidViewDate=addDaysToKey(S.kidViewDate||toISODate(new Date()),1);render();}},["▶"]));
   head.appendChild(nav);card.appendChild(head);
   const body=D({style:{padding:"14px 20px",display:"flex",flexDirection:"column",gap:"8px",maxHeight:"280px",overflowY:"auto"}});
   const slots=data.sch.filter(s=>s.day===dayName).sort((a,b)=>KAK.indexOf(a.time)-KAK.indexOf(b.time));
@@ -3228,9 +3254,9 @@ function renderKidCalendar(kidKey){
   const head=D({className:"card-head"});
   head.appendChild(Sp({className:"card-title"},["🗓 월별 일정"]));
   const nav=D({className:"month-nav"});
-  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"12px"},onClick:()=>{S.kidCalMonth=ymAdd(S.kidCalMonth,-1);render();}},["◀"]));
+  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"12px"},onClick:()=>{S.kidCalMonth=ymAdd(S.kidCalMonth,-1);render();}},["◀"]));
   nav.appendChild(Sp({className:"month-lbl",style:{fontSize:"12px"}},[ymLabel(S.kidCalMonth)]));
-  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"12px"},onClick:()=>{S.kidCalMonth=ymAdd(S.kidCalMonth,1);render();}},["▶"]));
+  nav.appendChild(Bt({style:{width:"26px",height:"26px",borderRadius:"7px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"12px"},onClick:()=>{S.kidCalMonth=ymAdd(S.kidCalMonth,1);render();}},["▶"]));
   head.appendChild(nav);card.appendChild(head);
 
   const body=D({style:{padding:"12px 16px"}});
@@ -3251,7 +3277,7 @@ function renderKidCalendar(kidKey){
     const wd=new Date(y,m-1,d).getDay();
     const hasMemo=!!data.memo[dk];
     const isToday=dk===todayKey;const isSel=dk===selDate;
-    const cell=D({style:{textAlign:"center",borderRadius:"6px",padding:"5px 2px",cursor:"pointer",background:isSel?"#ece6d5":hasMemo?"#fffbe0":"transparent",border:isSel?`1.5px solid ${GOLD}`:isToday?"1.5px solid #cfe0f0":"1px solid transparent"}});
+    const cell=D({style:{textAlign:"center",borderRadius:"6px",padding:"5px 2px",cursor:"pointer",background:isSel?"#d9e1f5":hasMemo?"#fffbe0":"transparent",border:isSel?`1.5px solid ${GOLD}`:isToday?"1.5px solid #cfe0f0":"1px solid transparent"}});
     cell.appendChild(D({style:{fontSize:"13px",color:wd===0?"#d04040":wd===6?"#3a6ea8":"#666",fontWeight:isSel||isToday?"900":"600"}},[String(d)]));
     if(hasMemo)cell.appendChild(D({style:{width:"5px",height:"5px",borderRadius:"50%",background:GOLD,margin:"2px auto 0"}}));
     cell.addEventListener("click",()=>{S.kidViewDate=dk;render();});
@@ -3264,7 +3290,7 @@ function renderKidCalendar(kidKey){
   const memoBox=D({style:{padding:"0 16px 16px"}});
   memoBox.appendChild(D({style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"6px"}},[
     Sp({style:{fontSize:"12px",fontWeight:"800",color:TM}},[selDate+" 메모"]),
-    Bt({title:"메모 추가",style:{width:"22px",height:"22px",borderRadius:"6px",border:`1px solid ${BORDER}`,background:"#f5edd8",color:GOLD,fontWeight:"900",fontSize:"14px",lineHeight:"1",cursor:"pointer"},onClick:()=>{
+    Bt({title:"메모 추가",style:{width:"22px",height:"22px",borderRadius:"6px",border:`1px solid ${BORDER}`,background:"#e4e9f7",color:GOLD,fontWeight:"900",fontSize:"14px",lineHeight:"1",cursor:"pointer"},onClick:()=>{
       const list=getKidMemoList(data,selDate);
       list.push("");
       data.memo[selDate]=list;
@@ -3353,9 +3379,9 @@ function buildKidScheduleGrid(kidKey){
   const kidHourH=kidHalfH*1.444;
   const table=h("table",{className:"tt kid-tt"});
   const thead=h("thead",{});const tr0=h("tr",{});
-  tr0.appendChild(h("th",{rowspan:"2",style:{background:"#1b2540",width:"18px"}}));
-  tr0.appendChild(h("th",{rowspan:"2",style:{background:"#1b2540",color:"#cfd6ea",width:"48px",fontSize:"11px",textAlign:"center"}},["시간"]));
-  DAYS.forEach(d=>tr0.appendChild(h("th",{style:{background:"#1b2540",letterSpacing:"2px",color:"#cfd6ea"}},[d])));
+  tr0.appendChild(h("th",{rowspan:"2",style:{background:"#1b2456",width:"18px"}}));
+  tr0.appendChild(h("th",{rowspan:"2",style:{background:"#1b2456",color:"#e3e9ff",width:"48px",fontSize:"11px",textAlign:"center"}},["시간"]));
+  DAYS.forEach(d=>tr0.appendChild(h("th",{style:{background:"#1b2456",letterSpacing:"2px",color:"#e3e9ff"}},[d])));
   thead.appendChild(tr0);table.appendChild(thead);
 
   const tbody=h("tbody",{});
@@ -3371,7 +3397,7 @@ function buildKidScheduleGrid(kidKey){
         const slot=cmap[k];const has=!!slot;
         const cc=has?(KID_CC[slot.cat]||KID_CC["기타"]):null;const spanV=has?(slot.span||1):1;
         if(has){
-          const td=h("td",{rowspan:String(spanV),className:"slot-cell",style:{background:cc.bg,border:`1px solid ${cc.bd}`}});
+          const td=h("td",{rowspan:String(spanV),className:"slot-cell",style:{background:cc.bg,border:`1px solid ${cc.bd}`,borderLeft:`4px solid ${cc.bd}`}});
           const nameLine=D({className:"slot-name",style:{color:cc.t,fontWeight:"800",cursor:"pointer"}},[slot.label]);
           nameLine.addEventListener("click",e=>{e.stopPropagation();openKidCellModal(kidKey,tk,d,slot.id);});
           td.appendChild(nameLine);
@@ -3401,7 +3427,7 @@ function openKidCellModal(kidKey,time,day,editId){
     catGrid.innerHTML="";
     KID_CATS.forEach(c=>{
       const cc=KID_CC[c.key],sel=selectedCat===c.key;
-      catGrid.appendChild(Bt({className:"cat-btn",style:{borderColor:sel?cc.t:BORDER,background:sel?cc.bg:"#faf8f4",color:sel?cc.t:TS,fontWeight:sel?"800":"400"},
+      catGrid.appendChild(Bt({className:"cat-btn",style:{borderColor:sel?cc.t:BORDER,background:sel?cc.bg:"#f8f9fd",color:sel?cc.t:TS,fontWeight:sel?"800":"400"},
         onClick:()=>{selectedCat=c.key;buildCatGrid();}},[c.label]));
     });
   }
@@ -3463,23 +3489,25 @@ function openKidCellModal(kidKey,time,day,editId){
 
 function renderTT(){
   const wrap=D({});
-  if(S.view==="main"){
-    // 오늘 수업 + 월별 주요일정은 이제 고정하지 않고 일반적으로 스크롤되어 올라간다.
-    const topGrid=D({className:"no-print",style:{display:"grid",gridTemplateColumns:"3fr 3fr 1fr 1fr",gap:"16px",marginBottom:"10px"}});
-    topGrid.appendChild(renderTodayCard());
-    topGrid.appendChild(renderScheduleCalendar());
-    topGrid.appendChild(renderKidTodayCard("아란",false));
-    topGrid.appendChild(renderKidTodayCard("재원",false));
-    wrap.appendChild(topGrid);
-  }
-  // "주간 시간표" 제목줄(정규/특강 토글 + 분류 범례)은 화면 상단에 닿으면 고정된다.
+  // 오늘 수업 + 월별 주요일정은 고정하지 않고 일반적으로 스크롤되어 올라간다.
+  const topGrid=D({className:"no-print",style:{display:"grid",gridTemplateColumns:"3fr 3fr 1fr 1fr",gap:"16px",marginBottom:"10px"}});
+  topGrid.appendChild(renderTodayCard());
+  topGrid.appendChild(renderScheduleCalendar());
+  topGrid.appendChild(renderKidTodayCard("아란",false));
+  topGrid.appendChild(renderKidTodayCard("재원",false));
+  wrap.appendChild(topGrid);
+  // 정규 시간표 / 특강 시간표: 서로 독립된 두 개의 카드. 각 카드의 제목줄(범례)은 자기 구간에서만 화면 상단에 고정된다.
   const hdrEl=document.querySelector("header");
   const hdrH=hdrEl?hdrEl.offsetHeight:96;
-  const stickyWrap=D({style:{position:"sticky",top:hdrH+"px",zIndex:"25",background:"#f5f3ee",paddingBottom:"6px",boxShadow:"0 4px 10px -6px rgba(0,0,0,.15)"}});
-  stickyWrap.setAttribute("id","ttStickyWrap");
-  stickyWrap.appendChild(buildScheduleCardHead(S.view));
-  wrap.appendChild(stickyWrap);
-  wrap.appendChild(buildScheduleCardGrid(S.view));
+  ["main","special"].forEach(src=>{
+    const sec=D({className:src==="special"?"tt-section tt-special":"tt-section",style:{marginBottom:"22px"}});
+    const stickyWrap=D({style:{position:"sticky",top:hdrH+"px",zIndex:"25",background:"#f3f5fb",paddingBottom:"6px",boxShadow:"0 4px 10px -6px rgba(0,0,0,.15)"}});
+    if(src==="main")stickyWrap.setAttribute("id","ttStickyWrap");
+    stickyWrap.appendChild(buildScheduleCardHead(src));
+    sec.appendChild(stickyWrap);
+    sec.appendChild(buildScheduleCardGrid(src));
+    wrap.appendChild(sec);
+  });
   return wrap;
 }
 
@@ -3507,7 +3535,7 @@ function buildAttendanceTableEl(catKeys,src,gradeSplitCats,includeMakeupOnly){
   if(src==="special")stList.sort((a,b)=>(a.round||"1").localeCompare(b.round||"1"));
   const makeupOnly=(includeMakeupOnly&&src==="main")?getMakeupOnlyStudents():[];
   if(!stList.length&&!makeupOnly.length){
-    return D({style:{color:"#ccc",padding:"24px",textAlign:"center",fontSize:"14px"}},[src==="special"?"등록된 특강 학생이 없습니다. 시간표 탭에서 '🏖 특강 시간표'로 전환해 추가해보세요.":"등록된 학생이 없습니다."]);
+    return D({style:{color:"#ccc",padding:"24px",textAlign:"center",fontSize:"14px"}},[src==="special"?"등록된 특강 학생이 없습니다. 시간표 탭 아래쪽 '🏖 특강 시간표'에서 추가해보세요.":"등록된 학생이 없습니다."]);
   }
   const tblWrap=D({style:{overflowX:"auto",overflowY:"auto"}});
   tblWrap.setAttribute("id","attTblWrap");
@@ -3523,7 +3551,7 @@ function buildAttendanceTableEl(catKeys,src,gradeSplitCats,includeMakeupOnly){
     const dk=S.attMonth+"-"+String(d).padStart(2,"0");
     const hol=HOLIDAYS[dk];
     const col="#fff";
-    const bg=hol?"#e0526a":wd===0?"#e0526a":wd===6?"#3d7fd6":"#1b2540";
+    const bg=hol?"#e0526a":wd===0?"#e0526a":wd===6?"#3d7fd6":"#1a2f7a";
     htr.appendChild(h("th",{style:{minWidth:"26px",fontSize:"12px",color:col,padding:"4px 1px",background:bg},title:hol||""},[
       D({},[String(d)]),
       D({style:{fontSize:"10px",fontWeight:"400",marginTop:"1px"}},[dowNames[wd]])
@@ -3535,14 +3563,14 @@ function buildAttendanceTableEl(catKeys,src,gradeSplitCats,includeMakeupOnly){
   let rowIndex=0;
   function buildGroupHeader(label,cc,count){
     const hr=h("tr",{});
-    hr.appendChild(h("td",{colspan:String(colCount),style:{background:"#f5edd8",color:GOLD,fontWeight:"800",fontSize:"14px",padding:"7px 14px",textAlign:"left",borderTop:`2px solid ${GOLD}`}},[label+" ("+count+"명)"]));
+    hr.appendChild(h("td",{colspan:String(colCount),style:{background:"#e4e9f7",color:GOLD,fontWeight:"800",fontSize:"14px",padding:"7px 14px",textAlign:"left",borderTop:`2px solid ${GOLD}`}},[label+" ("+count+"명)"]));
     tbody.appendChild(hr);
   }
   function buildStudentRow(st){
     const cc=st.isMakeupOnly?{t:"#c07020",bg:"#fce4c8",bd:"#f0b070"}:store.cc[st.cat];
     const ak=st.isMakeupOnly?st.name:attKey(src,st.name,st.cat);
     const rec=st.isMakeupOnly?(S.att[st.name]||{}):(src==="main"?getAttRecordForCat(st.name,st.cat):(store.att[ak]||{}));
-    const tr=h("tr",{style:{background:rowIndex%2===0?"#fff":"#f5f3ee"}});
+    const tr=h("tr",{style:{background:rowIndex%2===0?"#fff":"#f3f5fb"}});
     rowIndex++;
     const ntd=h("td",{style:{paddingLeft:"14px",fontWeight:"700",cursor:"pointer",color:cc.t}});
     ntd.addEventListener("click",()=>openStudentModal(st.name,st.cat,st.grade,src));
@@ -3615,7 +3643,7 @@ function buildAttendanceTableEl(catKeys,src,gradeSplitCats,includeMakeupOnly){
   return tblWrap;
 }
 function buildAttLegend(){
-  const leg=D({style:{display:"flex",gap:"12px",padding:"12px 20px",borderTop:"1px solid #e5e0d3",fontSize:"13px",color:TS}});
+  const leg=D({style:{display:"flex",gap:"12px",padding:"12px 20px",borderTop:"1px solid #dde3f2",fontSize:"13px",color:TS}});
   [{v:"O",c:"#3a9a5c",bg:"#dcf2e8",t:"출석"},{v:"X",c:"#d04040",bg:"#fce4e4",t:"결석"},{v:"D",c:"#e08020",bg:"#fef3de",t:"보강"}].forEach(item=>{
     leg.appendChild(D({style:{display:"flex",alignItems:"center",gap:"4px"}},[Sp({style:{fontWeight:"800",color:item.c,background:item.bg,borderRadius:"4px",padding:"1px 7px"}},[item.v]),Sp({},[item.t])]));
   });
@@ -3651,13 +3679,13 @@ function renderAttGroupCards(){
   ATT_GROUPS.forEach(group=>{
     const sum=getAttGroupSummary(group.cats);
     const active=S.attGroup===group.key;
-    const card=D({style:{background:active?"#f5edd8":"#fff",border:`1.5px solid ${active?GOLD:BORDER}`,borderRadius:"12px",padding:"12px 14px",cursor:"pointer",boxShadow:active?"0 2px 10px rgba(163,121,31,.18)":"0 2px 8px rgba(90,70,20,.06)"},onClick:()=>{S.attGroup=group.key;render();}});
+    const card=D({style:{background:active?"#e4e9f7":"#fff",border:`1.5px solid ${active?GOLD:BORDER}`,borderRadius:"12px",padding:"12px 14px",cursor:"pointer",boxShadow:active?"0 2px 10px rgba(26,47,122,.18)":"0 2px 8px rgba(26,47,122,.06)"},onClick:()=>{S.attGroup=group.key;render();}});
     card.appendChild(D({style:{fontWeight:"800",fontSize:"15px",color:active?GOLD:TM,marginBottom:"9px"}},[group.icon+" "+group.label]));
     const miniItem=(label,val,color,big)=>D({style:{textAlign:"center"}},[
       D({style:{fontSize:big?"21px":"15px",fontWeight:"900",color:color||TM,lineHeight:"1.1"}},[val]),
       D({style:{fontSize:"11px",color:"#aaa",marginTop:"2px",fontWeight:"700"}},[label])
     ]);
-    const statGrid=D({style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:"4px",background:active?"rgba(255,255,255,.5)":"#f5f3ee",borderRadius:"8px",padding:"8px 2px"}});
+    const statGrid=D({style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:"4px",background:active?"rgba(255,255,255,.5)":"#f3f5fb",borderRadius:"8px",padding:"8px 2px"}});
     statGrid.appendChild(miniItem("수강생수",sum.count+"명",GOLD,true));
     statGrid.appendChild(miniItem("출석",sum.O+"회","#3a9a5c"));
     statGrid.appendChild(miniItem("결석",sum.X+"회","#d04040"));
@@ -3678,7 +3706,7 @@ function renderAtt(){
   const cardHead=D({className:"card-head"});
   const headLeft=D({style:{display:"flex",alignItems:"center",gap:"12px",flexWrap:"wrap"}});
   headLeft.appendChild(Sp({className:"card-title"},[(src==="special"?"🏖 특강 출결 현황":activeGroup.icon+" "+activeGroup.label+" 출결 현황")+" — "+ymLabel(S.attMonth)]));
-  const attSwitch=D({className:"no-print",style:{display:"flex",gap:"4px",background:"#f5f3ee",border:`1px solid ${BORDER}`,borderRadius:"9px",padding:"3px"}});
+  const attSwitch=D({className:"no-print",style:{display:"flex",gap:"4px",background:"#f3f5fb",border:`1px solid ${BORDER}`,borderRadius:"9px",padding:"3px"}});
   [{v:"main",l:"정규"},{v:"special",l:"🏖 특강"}].forEach(o=>{
     const sel=src===o.v;
     attSwitch.appendChild(Bt({style:{padding:"5px 12px",borderRadius:"7px",fontSize:"11px",fontWeight:sel?"800":"500",border:"none",background:sel?GOLD:"transparent",color:sel?"#fff":TS,cursor:"pointer"},
@@ -3687,15 +3715,15 @@ function renderAtt(){
   headLeft.appendChild(attSwitch);
   cardHead.appendChild(headLeft);
   const mnav=D({className:"month-nav"});
-  mnav.appendChild(Bt({style:{width:"30px",height:"30px",borderRadius:"8px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"14px"},onClick:()=>{S.attMonth=ymAdd(S.attMonth,-1);render();}},["◀"]));
+  mnav.appendChild(Bt({style:{width:"30px",height:"30px",borderRadius:"8px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"14px"},onClick:()=>{S.attMonth=ymAdd(S.attMonth,-1);render();}},["◀"]));
   mnav.appendChild(Sp({className:"month-lbl"},[ymLabel(S.attMonth)]));
-  mnav.appendChild(Bt({style:{width:"30px",height:"30px",borderRadius:"8px",border:`1px solid ${BORDER}`,background:"#f5f3ee",color:GOLD,fontWeight:"800",fontSize:"14px"},onClick:()=>{S.attMonth=ymAdd(S.attMonth,1);render();}},["▶"]));
+  mnav.appendChild(Bt({style:{width:"30px",height:"30px",borderRadius:"8px",border:`1px solid ${BORDER}`,background:"#f3f5fb",color:GOLD,fontWeight:"800",fontSize:"14px"},onClick:()=>{S.attMonth=ymAdd(S.attMonth,1);render();}},["▶"]));
   cardHead.appendChild(mnav);
 
   if(src==="main"){
     const hdrEl=document.querySelector("header");
     const hdrH=hdrEl?hdrEl.offsetHeight:96;
-    const stickyGroupWrap=D({style:{position:"sticky",top:hdrH+"px",zIndex:"25",background:"#f5f3ee",paddingBottom:"6px",marginBottom:"2px",boxShadow:"0 4px 10px -6px rgba(0,0,0,.15)"}});
+    const stickyGroupWrap=D({style:{position:"sticky",top:hdrH+"px",zIndex:"25",background:"#f3f5fb",paddingBottom:"6px",marginBottom:"2px",boxShadow:"0 4px 10px -6px rgba(0,0,0,.15)"}});
     stickyGroupWrap.setAttribute("id","attStickyGroupWrap");
     const groupHead=D({style:{fontWeight:"800",fontSize:"13px",color:TM,margin:"4px 2px"}},["📂 분류별 보기 (클릭해서 전환)"]);
     stickyGroupWrap.appendChild(groupHead);
@@ -3748,7 +3776,7 @@ function renderChart(){
 
   // 전역 토글: 통계 탭 전체를 정규/특강으로 전환 (시간표 탭과 동일한 방식)
   const switchRow=D({className:"card no-print",style:{padding:"8px 16px"}});
-  const sw=D({style:{display:"flex",gap:"4px",background:"#f5f3ee",border:`1px solid ${BORDER}`,borderRadius:"9px",padding:"3px",width:"fit-content"}});
+  const sw=D({style:{display:"flex",gap:"4px",background:"#f3f5fb",border:`1px solid ${BORDER}`,borderRadius:"9px",padding:"3px",width:"fit-content"}});
   [{v:"main",l:"📊 정규 통계"},{v:"special",l:"🏖 특강 통계"}].forEach(o=>{
     const sel=(S.statView||"main")===o.v;
     sw.appendChild(Bt({style:{padding:"5px 12px",borderRadius:"7px",fontSize:"12px",fontWeight:sel?"800":"500",border:"none",background:sel?GOLD:"transparent",color:sel?"#fff":TS,cursor:"pointer"},
@@ -3850,7 +3878,7 @@ function renderChart(){
             const value=dataset.data[index];
             if(value==null||!point)return;
             ctx.save();
-            ctx.fillStyle="#b8872a";
+            ctx.fillStyle="#2c4bb0";
             ctx.font="700 11px sans-serif";
             ctx.textAlign="center";
             ctx.textBaseline="bottom";
@@ -3884,13 +3912,13 @@ function renderChart(){
     }
     const grandTotal=Object.values(catFeeMap).reduce((a,b)=>a+b,0);
     const feeData=chartCats.map(c=>({label:c.label,val:catFeeMap[c.key]||0,color:CHART_MUTED_COLORS[c.key]?.t||chartCC[c.key].t,bg:CHART_MUTED_COLORS[c.key]?.bg||chartCC[c.key].bg})).filter(d=>d.val>0).sort((a,b)=>b.val-a.val);
-    chartInst.push(new Chart(feeCanvas,{type:"bar",data:{labels:feeData.map(d=>d.label),datasets:[{label:"교습비 합계",data:feeData.map(d=>d.val),backgroundColor:feeData.map(d=>d.bg),borderColor:feeData.map(d=>d.color),borderWidth:2,borderRadius:6}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,devicePixelRatio:Math.max(window.devicePixelRatio||1,2),layout:{padding:{right:75}},plugins:{legend:{display:false},title:{display:true,text:"분류별 교습비 비중 (높은순)  |  합계: "+(grandTotal/10000).toFixed(0)+"만원",font:{size:14,weight:"bold"},color:"#2c2c2c"}},scales:{x:{beginAtZero:true,ticks:{callback:v=>v===0?"0":(v/10000).toFixed(0)+"만",font:{size:11},color:"#555"},grid:{color:"#e5e0d3"}},y:{grid:{display:false},ticks:{font:{size:12},color:"#555"}}}},plugins:[barLabelPlugin((v,t)=>(v/10000).toFixed(0)+"만 ("+(grandTotal>0?Math.round(v/grandTotal*100):0)+"%)")]}));
+    chartInst.push(new Chart(feeCanvas,{type:"bar",data:{labels:feeData.map(d=>d.label),datasets:[{label:"교습비 합계",data:feeData.map(d=>d.val),backgroundColor:feeData.map(d=>d.bg),borderColor:feeData.map(d=>d.color),borderWidth:2,borderRadius:6}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,devicePixelRatio:Math.max(window.devicePixelRatio||1,2),layout:{padding:{right:75}},plugins:{legend:{display:false},title:{display:true,text:"분류별 교습비 비중 (높은순)  |  합계: "+(grandTotal/10000).toFixed(0)+"만원",font:{size:14,weight:"bold"},color:"#2c2c2c"}},scales:{x:{beginAtZero:true,ticks:{callback:v=>v===0?"0":(v/10000).toFixed(0)+"만",font:{size:11},color:"#555"},grid:{color:"#dde3f2"}},y:{grid:{display:false},ticks:{font:{size:12},color:"#555"}}}},plugins:[barLabelPlugin((v,t)=>(v/10000).toFixed(0)+"만 ("+(grandTotal>0?Math.round(v/grandTotal*100):0)+"%)")]}));
 
     const catHours=calcCategoryHours(chartSrc);
     const hourData=chartCats.map(c=>({label:c.label,val:catHours[c.key]||0,color:CHART_MUTED_COLORS[c.key]?.t||chartCC[c.key].t,bg:CHART_MUTED_COLORS[c.key]?.bg||chartCC[c.key].bg})).filter(d=>d.val>0)
       .sort((a,b)=>b.val-a.val);
     const totalHours=Object.values(catHours).reduce((a,b)=>a+b,0);
-    chartInst.push(new Chart(hourCanvas,{type:"bar",data:{labels:hourData.map(d=>d.label),datasets:[{label:"주간 교습시간",data:hourData.map(d=>d.val),backgroundColor:hourData.map(d=>d.bg),borderColor:hourData.map(d=>d.color),borderWidth:2,borderRadius:6}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,devicePixelRatio:Math.max(window.devicePixelRatio||1,2),layout:{padding:{right:75}},plugins:{legend:{display:false},title:{display:true,text:"분류별 주간 교습시간 (높은순)  |  합계: "+totalHours+"h",font:{size:14,weight:"bold"},color:"#2c2c2c"}},scales:{x:{beginAtZero:true,ticks:{callback:v=>v+"h",font:{size:11},color:"#555"},grid:{color:"#e5e0d3"}},y:{grid:{display:false},ticks:{font:{size:12},color:"#555"}}}},plugins:[barLabelPlugin((v,t)=>v+"h ("+(t>0?Math.round(v/t*100):0)+"%)")]}));
+    chartInst.push(new Chart(hourCanvas,{type:"bar",data:{labels:hourData.map(d=>d.label),datasets:[{label:"주간 교습시간",data:hourData.map(d=>d.val),backgroundColor:hourData.map(d=>d.bg),borderColor:hourData.map(d=>d.color),borderWidth:2,borderRadius:6}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,devicePixelRatio:Math.max(window.devicePixelRatio||1,2),layout:{padding:{right:75}},plugins:{legend:{display:false},title:{display:true,text:"분류별 주간 교습시간 (높은순)  |  합계: "+totalHours+"h",font:{size:14,weight:"bold"},color:"#2c2c2c"}},scales:{x:{beginAtZero:true,ticks:{callback:v=>v+"h",font:{size:11},color:"#555"},grid:{color:"#dde3f2"}},y:{grid:{display:false},ticks:{font:{size:12},color:"#555"}}}},plugins:[barLabelPlugin((v,t)=>v+"h ("+(t>0?Math.round(v/t*100):0)+"%)")]}));
 
     if(!isSpecialStat&&barCanvas){
       const daily=calcDailyRevenue();
@@ -3901,7 +3929,7 @@ function renderChart(){
       const yMin=Math.max(0,Math.floor((minV-padding*0.5)/100000)*100000);
       const yMax=Math.ceil((maxV+padding*0.5)/100000)*100000;
       const endLabelDate=new Date(now.getFullYear(),now.getMonth()+1,1);
-      chartInst.push(new Chart(barCanvas,{type:"line",data:{labels:daily.map(d=>d.label),datasets:[{label:"교습비",data:daily.map(d=>d.total),borderColor:"#b8872a",backgroundColor:"rgba(184,135,42,.06)",borderWidth:4,pointBackgroundColor:"#b8872a",pointRadius:0,pointHoverRadius:5,tension:0,fill:false,spanGaps:true}]},options:{responsive:true,maintainAspectRatio:false,devicePixelRatio:Math.max(window.devicePixelRatio||1,2),layout:{padding:{top:24,right:36}},plugins:{legend:{display:false},title:{display:true,text:"교습비 변동 추이 (2026.6월 ~ "+endLabelDate.getFullYear()+"."+(endLabelDate.getMonth()+1)+"월)",font:{size:14,weight:"bold"},color:"#2c2c2c"},tooltip:{mode:"index",intersect:false,callbacks:{label:ctx=>ctx.raw==null?"":(ctx.raw/10000).toFixed(0)+"만원"}}},scales:{y:{min:yMin,max:yMax,ticks:{callback:v=>(v/10000).toFixed(0)+"만",font:{size:11},color:"#555"},grid:{color:"#e5e0d3"}},x:{grid:{display:false},ticks:{font:{size:11},maxRotation:0,autoSkip:true,maxTicksLimit:13,color:"#555"}}}},plugins:[lastLabelPlugin]}));
+      chartInst.push(new Chart(barCanvas,{type:"line",data:{labels:daily.map(d=>d.label),datasets:[{label:"교습비",data:daily.map(d=>d.total),borderColor:"#2c4bb0",backgroundColor:"rgba(184,135,42,.06)",borderWidth:4,pointBackgroundColor:"#2c4bb0",pointRadius:0,pointHoverRadius:5,tension:0,fill:false,spanGaps:true}]},options:{responsive:true,maintainAspectRatio:false,devicePixelRatio:Math.max(window.devicePixelRatio||1,2),layout:{padding:{top:24,right:36}},plugins:{legend:{display:false},title:{display:true,text:"교습비 변동 추이 (2026.6월 ~ "+endLabelDate.getFullYear()+"."+(endLabelDate.getMonth()+1)+"월)",font:{size:14,weight:"bold"},color:"#2c2c2c"},tooltip:{mode:"index",intersect:false,callbacks:{label:ctx=>ctx.raw==null?"":(ctx.raw/10000).toFixed(0)+"만원"}}},scales:{y:{min:yMin,max:yMax,ticks:{callback:v=>(v/10000).toFixed(0)+"만",font:{size:11},color:"#555"},grid:{color:"#dde3f2"}},x:{grid:{display:false},ticks:{font:{size:11},maxRotation:0,autoSkip:true,maxTicksLimit:13,color:"#555"}}}},plugins:[lastLabelPlugin]}));
     }
   },60);
   return wrap;
@@ -3911,6 +3939,7 @@ function renderChart(){
 function render(){
   trackRevenueChanges();
   ensureDailyBackup();
+  runSpecialReset2027();
   const root=document.getElementById("app");
   root.innerHTML="";
 
@@ -3923,16 +3952,16 @@ function render(){
   // ── 좌측: 타이틀 + 시간표/출결/통계 탭 (아래라인 기준) ──
   const leftGroup=D({style:{display:"flex",alignItems:"flex-end",gap:"22px",flexWrap:"wrap"}});
   const logoWrap=D({className:"logo-wrap"});
-  logoWrap.appendChild(Sp({style:{color:"#e0a020",fontWeight:"900",fontSize:"11px",letterSpacing:"2px"}},[String(new Date().getFullYear())]));
+  logoWrap.appendChild(Sp({style:{color:"#ff7a3d",fontWeight:"900",fontSize:"11px",letterSpacing:"2px"}},[String(Math.max(2027,new Date().getFullYear()))]));
   logoWrap.appendChild(Sp({className:"logo"},["플라톤 이지국어"]));
   leftGroup.appendChild(logoWrap);
 
   // 모던한 세그먼트 컨트롤 스타일 (선택 탭은 상큼한 비비드 앰버, 미선택은 은은한 유리 질감)
-  const TAB_ACTIVE="#ffb020";
+  const TAB_ACTIVE="#ff7a3d";
   const tabNav=D({className:"no-print",style:{display:"flex",gap:"3px",background:"rgba(255,255,255,.05)",border:"1px solid rgba(255,255,255,.12)",borderRadius:"12px",padding:"4px"}});
   [["tt","시간표"],["att","출결"],["chart","통계"]].forEach(([key,label])=>{
     const active=S.tab===key;
-    tabNav.appendChild(Bt({style:{padding:"8px 20px",borderRadius:"9px",fontWeight:active?"800":"600",fontSize:"13px",letterSpacing:".2px",border:"none",background:active?TAB_ACTIVE:"transparent",color:active?"#1b2540":"rgba(232,236,245,.65)",cursor:"pointer",transition:"all .15s",boxShadow:active?"0 2px 10px rgba(255,176,32,.45)":"none"},
+    tabNav.appendChild(Bt({style:{padding:"8px 20px",borderRadius:"9px",fontWeight:active?"800":"600",fontSize:"13px",letterSpacing:".2px",border:"none",background:active?TAB_ACTIVE:"transparent",color:active?"#fff":"rgba(232,236,245,.75)",cursor:"pointer",transition:"all .15s",boxShadow:active?"0 2px 10px rgba(255,122,61,.5)":"none"},
       onClick:()=>{S.tab=key;render();}},[label]));
   });
   leftGroup.appendChild(tabNav);
@@ -3978,7 +4007,7 @@ function render(){
     const menu=D({style:{position:"absolute",top:"38px",right:"0",zIndex:"60",background:"#fff",border:`1px solid ${BORDER}`,borderRadius:"10px",boxShadow:"0 8px 24px rgba(0,0,0,.15)",overflow:"hidden",minWidth:"160px"}});
     const menuItem=(label,onClick)=>{
       const item=D({style:{padding:"10px 16px",fontSize:"13px",fontWeight:"700",color:TM,cursor:"pointer",whiteSpace:"nowrap"}},[label]);
-      item.addEventListener("mouseenter",()=>item.style.background="#f5edd8");
+      item.addEventListener("mouseenter",()=>item.style.background="#e4e9f7");
       item.addEventListener("mouseleave",()=>item.style.background="transparent");
       item.addEventListener("click",()=>{S.hdrOtherOpen=false;onClick();});
       return item;
@@ -4026,8 +4055,7 @@ function render(){
     const hdrH=hdrEl?hdrEl.offsetHeight:96;
     const ttStickyWrap=document.getElementById("ttStickyWrap");
     const stickyH=ttStickyWrap?ttStickyWrap.offsetHeight:0;
-    const ttWrapEl=document.querySelector(".tt-wrap");
-    if(ttWrapEl)ttWrapEl.style.maxHeight="calc(100vh - "+(hdrH+stickyH+20)+"px)";
+    document.querySelectorAll(".tt-wrap").forEach(el=>{el.style.maxHeight="calc(100vh - "+(hdrH+stickyH+20)+"px)";});
   }
 
   scheduleAutoSave();
