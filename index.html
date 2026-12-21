@@ -90,11 +90,11 @@ table.kid-tt .slot-name{font-size:11px;line-height:1.3;padding:0 3px;}
 table.tt .ap-col{text-align:center;font-weight:900;font-size:10px;writing-mode:vertical-rl;letter-spacing:4px;padding:3px 2px;width:18px;}
 table.tt .empty-cell{background:#fafbfe;cursor:pointer;min-width:100px;}
 table.tt .empty-cell:hover{background:#d9e1f5;}
-table.tt .slot-cell{cursor:default;min-width:100px;padding:7px 9px;vertical-align:top;}
+table.tt .slot-cell{cursor:default;min-width:100px;padding:5px 6px 5px 7px;vertical-align:top;}
 table.kid-tt .slot-cell{padding:2px 6px;}
 table.kid-tt th{font-size:11px;padding:4px;}
 .slot-grade{font-size:18px;font-weight:800;margin-bottom:3px;line-height:1.4;cursor:pointer;opacity:.9;}
-.slot-name{display:inline-block;font-size:16px;font-weight:700;line-height:1.8;cursor:pointer;padding:1px 6px;border-radius:4px;}
+.slot-name{display:inline-block;font-size:16px;font-weight:700;line-height:1.8;cursor:pointer;padding:1px 2px;border-radius:4px;}
 .leg-badge{border-radius:5px;padding:2px 9px;font-size:11px;font-weight:700;}
 table.tt tbody tr:hover td.time-col{background:#d9e1f5;color:#1a2f7a;font-weight:900;}
 table.stat{width:100%;border-collapse:collapse;font-size:12px;}
@@ -1604,7 +1604,7 @@ function allPaymentStatusByCategory(name,regDate){
 // ── 4회 도달 알림 (이지국어·이지수능·개인) ───────────────────
 // 결제 현황과 같은 기준: 결제 기산일(없으면 등록일, 둘 다 없으면 이번 달 1일) 이후 출석(O)+보강(D) 누적에서
 // 이미 결제 처리된 횟수(paidUpToByCat)를 뺀 값이 정확히 4회가 되는 순간 팝업으로 알린다.
-const ATT4_CATS=["초등_이지","중등_이지","중등_이지수능","고등_이지수능","고등_개인"];
+const ATT4_CATS=["초등_이지","중등_이지","고등_개인"];
 // 납부일 기준: 출결 달력에서 지정한 분류별 납부일(payDateByCat)이 있으면 그 '다음 날'부터,
 // 없으면 결제 기산일/등록일(해당일 포함)부터 센다. 둘 다 없으면 집계하지 않는다(noBase).
 function fmtMD(d){const a=(d||"").split("-");return a.length===3?(+a[1])+"/"+(+a[2]):d;}
@@ -1612,8 +1612,7 @@ function getCycleBase(name,cat){
   const m=S.meta[name]||{};
   const pd=(m.payDateByCat||{})[cat];
   if(pd)return{date:pd,after:true,explicit:true};
-  const b=getPayBaseDate(name);
-  return b?{date:b,after:false,explicit:false}:null;
+  return null; // 학부모 납부일을 기록한 학생만 집계 (등록일·기산일 대체 없음)
 }
 function attCycleCount(name,cat,rec){
   const base=getCycleBase(name,cat);
@@ -1643,7 +1642,7 @@ function setPayDate(name,cat,date){
   let carry=0;
   if(latest){
     const prevDate=list.length>1?list[list.length-2]:"";
-    const prevBase=prevDate?{date:prevDate,after:true}:(getPayBaseDate(name)?{date:getPayBaseDate(name),after:false}:null);
+    const prevBase=prevDate?{date:prevDate,after:true}:null;
     if(prevBase){
       let n=0;
       Object.entries(getAttRecordForCat(name,cat)||{}).forEach(([d,v])=>{
@@ -1740,11 +1739,6 @@ function renderPayConfirmCard(){
       body.appendChild(row);
     });
     body.appendChild(D({style:{fontSize:"10px",color:"#aab",marginTop:"2px",lineHeight:"1.5"}},["납부확인을 누르면 4회분이 결제 처리되어 목록에서 사라집니다. (학생 상세 > 결제 내역에서 취소 가능)"]));
-  }
-  const nb=getNoPayDateList();
-  if(nb.length){
-    body.appendChild(D({style:{fontSize:"10.5px",color:"#b4541a",background:"#fff3e8",border:"1px dashed #f0b070",borderRadius:"7px",padding:"6px 8px",lineHeight:"1.5"}},
-      ["⚠ 납부일 미설정 "+nb.length+"명: "+nb.join(", ")+" — 출결 탭의 [💰 학부모 납부일 기록]으로 마지막 납부 날짜를 찍어 주세요."]));
   }
   card.appendChild(body);
   return card;
@@ -3095,13 +3089,13 @@ function buildScheduleCardGrid(src){
       const si=SL.find(s=>s.key===tk);const isHour=si?.hr;
       const tr=h("tr",{style:{height:"35px"}});
       if(ti===0){tr.appendChild(h("td",{rowspan:String(grp.keys.length),className:"ap-col",style:{background:grp.lbl==="AM"?"#eef4ff":"#fff5eb",color:grp.lbl==="AM"?"#5580b8":"#c07030"}},[grp.lbl]));}
-      tr.appendChild(h("td",{className:"time-col"},[isHour?tk.replace(/[AP]M /,""):" "]));
+      tr.appendChild(h("td",{className:"time-col"},[isHour?tk.replace(/[AP]M /,"").replace(/:00$/,""):" "]));
       DAYS.forEach(d=>{
         const k=`${tk}_${d}`;if(smap[k])return;
         const slot=cmap[k];const has=!!slot;
         const cc=has?store.cc[slot.cat]:null;const spanV=has?(slot.span||2):1;
         if(has){
-          const td=h("td",{rowspan:String(spanV),draggable:"true",className:"slot-cell",style:{background:cc.bg,border:`1px solid ${cc.bd}`,borderLeft:`4px solid ${cc.bd}`}});
+          const td=h("td",{rowspan:String(spanV),draggable:"true",className:"slot-cell",style:{background:cc.bg,border:"0.5px solid #dde3f2",borderLeft:`3px solid ${cc.bd}`}});
           td.addEventListener("dragstart",e=>{dragId=slot.id;e.dataTransfer.effectAllowed="move";td.style.opacity="0.3";});
           td.addEventListener("dragend",()=>{dragId=null;td.style.opacity="1";});
           td.addEventListener("click",e=>{if(e.target.classList.contains("slot-name"))return;openCellModal(tk,d,src);});
@@ -3516,14 +3510,14 @@ function buildKidScheduleGrid(kidKey){
       const si=KSL.find(s=>s.key===tk);const isHour=si?.hr;
       const tr=h("tr",{style:{height:(isHour?kidHourH:kidHalfH)+"px"}});
       if(ti===0){tr.appendChild(h("td",{rowspan:String(grp.keys.length),className:"ap-col",style:{background:grp.lbl==="AM"?"#eef4ff":"#fff5eb",color:grp.lbl==="AM"?"#5580b8":"#c07030"}},[grp.lbl]));}
-      tr.appendChild(h("td",{className:"time-col"},[isHour?tk.replace(/[AP]M /,""):" "]));
+      tr.appendChild(h("td",{className:"time-col"},[isHour?tk.replace(/[AP]M /,"").replace(/:00$/,""):" "]));
       DAYS.forEach(d=>{
         const k=`${tk}_${d}`;if(smap[k])return;
 
         const slot=cmap[k];const has=!!slot;
         const cc=has?(KID_CC[slot.cat]||KID_CC["기타"]):null;const spanV=has?(slot.span||1):1;
         if(has){
-          const td=h("td",{rowspan:String(spanV),className:"slot-cell",style:{background:cc.bg,border:`1px solid ${cc.bd}`,borderLeft:`4px solid ${cc.bd}`}});
+          const td=h("td",{rowspan:String(spanV),className:"slot-cell",style:{background:cc.bg,border:"0.5px solid #dde3f2",borderLeft:`3px solid ${cc.bd}`}});
           const nameLine=D({className:"slot-name",style:{color:cc.t,fontWeight:"800",cursor:"pointer"}},[slot.label]);
           nameLine.addEventListener("click",e=>{e.stopPropagation();openKidCellModal(kidKey,tk,d,slot.id);});
           td.appendChild(nameLine);
@@ -3745,12 +3739,12 @@ function buildAttendanceTableEl(catKeys,src,gradeSplitCats,includeMakeupOnly){
     tr.appendChild(sumTd);
     if(src==="main"){
       const ctd=h("td",{style:{textAlign:"center",fontSize:"13px",fontWeight:"800",whiteSpace:"nowrap",borderLeft:"1px dashed #f0b070"}});
-      if(st.isMakeupOnly||!PAY_CARD_CATS.concat(["중등_이지수능","고등_이지수능"]).includes(st.cat)){
+      if(st.isMakeupOnly||!PAY_CARD_CATS.includes(st.cat)){
         ctd.appendChild(Sp({style:{color:"#ccc"}},["-"]));
       } else {
         const c=attCycleCount(st.name,st.cat,rec);
         if(c.noBase){
-          ctd.appendChild(Sp({style:{color:"#b4541a",fontSize:"11px"}},["납부일 미설정"]));
+          ctd.appendChild(Sp({style:{color:"#b4541a",fontSize:"11px"}},["미기록"]));
         } else {
           const due=c.total>=4;
           ctd.appendChild(Sp({style:{color:due?"#fff":"#1a2f7a",background:due?"#e8503a":"transparent",borderRadius:"6px",padding:due?"1px 7px":"0"}},[c.total+"/4회"]));
