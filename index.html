@@ -1329,12 +1329,15 @@ function renderTodayCard(){
         const chip=Bt({style:{borderRadius:"7px",padding:"5px 12px",fontSize:"14px",fontWeight:"800",border:`1.5px solid ${v==="O"?"#90d4ac":v==="X"?"#f0a8a8":v==="D"?"#e8cc88":cc.bd}`,background:v==="O"?"#dcf2e8":v==="X"?"#fce4e4":v==="D"?"#fef3de":"#fff",color:v==="O"?"#3a9a5c":v==="X"?"#d04040":v==="D"?"#e08020":TM},
           onClick:()=>{
             if(!attStore[ak])attStore[ak]={};
+            const isMainAtt=!slot.isSpecial;
+            const before4=isMainAtt?attCycleCount(n,effCat0,attStore[ak]):null;
             const cur=attStore[ak][dateKey];
             if(!cur)attStore[ak][dateKey]="O";
             else if(cur==="O")attStore[ak][dateKey]="X";
             else if(cur==="X")attStore[ak][dateKey]="D";
             else delete attStore[ak][dateKey];
             render();
+            if(isMainAtt)maybeShowAtt4(n,effCat0,before4,attCycleCount(n,effCat0,attStore[ak]));
           }},[n+(v?" "+(v==="O"?"✓":v==="X"?"✗":v==="D"?"D":""):"")]);
         chips.appendChild(chip);
       });
@@ -1585,6 +1588,36 @@ function allPaymentStatusByCategory(name,regDate){
   });
 }
 
+// ── 4회 도달 알림 (이지국어·이지수능·개인) ───────────────────
+// 결제 현황과 같은 기준: 결제 기산일(없으면 등록일, 둘 다 없으면 이번 달 1일) 이후 출석(O)+보강(D) 누적에서
+// 이미 결제 처리된 횟수(paidUpToByCat)를 뺀 값이 정확히 4회가 되는 순간 팝업으로 알린다.
+const ATT4_CATS=["초등_이지","중등_이지","중등_이지수능","고등_이지수능","고등_개인"];
+function attCycleCount(name,cat,rec){
+  const base=getPayBaseDate(name)||toISODate(new Date(new Date().getFullYear(),new Date().getMonth(),1));
+  let O=0,D=0;
+  Object.entries(rec||{}).forEach(([d,v])=>{
+    if(d<base)return;
+    if(v==="O")O++;else if(v==="D")D++;
+  });
+  const paid=((S.meta[name]||{}).paidUpToByCat||{})[cat]||0;
+  return{O,D,total:Math.max(0,O+D-paid)};
+}
+function maybeShowAtt4(name,cat,before,after){
+  if(!ATT4_CATS.includes(cat))return;
+  if(!(before.total<4&&after.total===4))return;
+  const ov=mkOv(()=>ov.remove());const modal=mkModal(380);
+  modal.appendChild(mkTitle("🔔","4회 수업 완료"));
+  const label=(CATS.find(c=>c.key===cat)||{}).label||cat;
+  modal.appendChild(D({style:{textAlign:"center",padding:"6px 0 14px"}},[
+    D({style:{fontSize:"20px",fontWeight:"900",color:TM,marginBottom:"6px"}},[name]),
+    D({style:{fontSize:"13px",color:TS,marginBottom:"12px"}},[label]),
+    D({style:{fontSize:"15px",fontWeight:"800",color:GOLD,lineHeight:"1.7"}},["출석 "+after.O+" + 보강 "+after.D+" = 합계 "+after.total+"회"]),
+    D({style:{fontSize:"12px",color:TS,marginTop:"8px"}},["교습비 결제 확인이 필요한 시점입니다."])
+  ]));
+  const br=D({className:"modal-row"});
+  br.appendChild(Bt({className:"btn btn-primary",onClick:()=>ov.remove()},["확인"]));
+  modal.appendChild(br);ov.appendChild(modal);document.body.appendChild(ov);
+}
 function specialFeeUnitLabel(catKey){
   return catKey==="어휘력특강"?"1시간×4회":"2시간×4회";
 }
@@ -2008,12 +2041,14 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
         cell.addEventListener("click",()=>{
           const ak2=attKey(src,name,ms.cat);
           if(!store.att[ak2])store.att[ak2]={};
+          const before4=src==="main"?attCycleCount(name,ms.cat,store.att[ak2]):null;
           const curV=attRec2[dk];
           if(!curV)store.att[ak2][dk]="O";
           else if(curV==="O")store.att[ak2][dk]="X";
           else if(curV==="X")store.att[ak2][dk]="D";
           else delete store.att[ak2][dk];
           build();
+          if(src==="main")maybeShowAtt4(name,ms.cat,before4,attCycleCount(name,ms.cat,store.att[ak2]));
         });
         miniCal.appendChild(cell);
       }
@@ -2179,12 +2214,14 @@ function openStudentModal(name,fbCat,fbGrade,src="main"){
         cell.addEventListener("click",()=>{
           const ak3=attKey(src,name,ms.cat);
           if(!store.att[ak3])store.att[ak3]={};
+          const before4=src==="main"?attCycleCount(name,ms.cat,store.att[ak3]):null;
           const cur=rec[dk];
           if(!cur)store.att[ak3][dk]="O";
           else if(cur==="O")store.att[ak3][dk]="X";
           else if(cur==="X")store.att[ak3][dk]="D";
           else delete store.att[ak3][dk];
           build();
+          if(src==="main")maybeShowAtt4(name,ms.cat,before4,attCycleCount(name,ms.cat,store.att[ak3]));
         });
         weekRow.appendChild(cell);col++;
         if(col%7===0||d===days){
@@ -3534,9 +3571,12 @@ function buildAttendanceTableEl(catKeys,src,gradeSplitCats,includeMakeupOnly){
       td.appendChild(document.createTextNode(v||"·"));
       td.addEventListener("click",()=>{
         if(!store.att[ak])store.att[ak]={};
+        const chk4=src==="main"&&!st.isMakeupOnly;
+        const before4=chk4?attCycleCount(st.name,st.cat,store.att[ak]):null;
         const cur=v;
         if(!cur)store.att[ak][dk]="O";else if(cur==="O")store.att[ak][dk]="X";else if(cur==="X")store.att[ak][dk]="D";else delete store.att[ak][dk];
         render();
+        if(chk4)maybeShowAtt4(st.name,st.cat,before4,attCycleCount(st.name,st.cat,store.att[ak]));
       });
       tr.appendChild(td);
     }
